@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rede Hospitalar · Agendamento de Consultas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%230b5f94'/%3E%3Cpath d='M20 11h8v9h9v8h-9v9h-8v-9h-9v-8h9z' fill='white'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+/* ===== Cores (troque aqui para mudar o tema do site inteiro) ===== */
+:root{--bg:#f4f8fb;--card:#fff;--ink:#0d2b45;--mut:#5b6f82;--pri:#0879bd;--tint:#e6f3fb;--line:#dbe5ee;--ok:#1d7a4b;--err:#b3261e;--navy:#0b2c47;--on-pri:#fff;--azul:linear-gradient(180deg,rgba(10,70,115,.94),rgba(20,105,160,.9));box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* ===== Base ===== */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Roboto","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3{margin:0}
+.hide{display:none}
+.note{font-size:13px;color:var(--mut)}
+.in{max-width:1120px;margin:0 auto;padding:0 20px}
+.w{max-width:1320px;margin:0 auto;padding:20px 20px 32px}
+
+/* ===== Cabeçalho flutuante ===== */
+.nav{position:absolute;top:0;left:0;right:0;z-index:20;padding:18px 20px}
+.bar{max-width:1320px;margin:0 auto;background:#fff;border-radius:6px;box-shadow:0 4px 22px rgba(0,0,0,.14);display:flex;align-items:center;gap:20px;padding:12px 24px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:26px;font-weight:500;text-decoration:none;white-space:nowrap}
+.logo{width:34px;height:34px;flex:none;color:var(--pri)}
+.tabs{flex:1;display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;color:var(--ink);padding:8px 14px;font:inherit;font-weight:500;cursor:pointer;white-space:nowrap;border-radius:4px}
+.tabs button:hover,.tabs button.on{color:var(--pri)}
+.tabs button[data-t="a"]{display:none}
+.acts{display:flex;align-items:center;gap:10px}
+.user{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.user.hide{display:none}
+.out{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 18px;border-radius:4px;cursor:pointer;font:inherit;font-weight:500}
+.out:hover{border-color:var(--pri);color:var(--pri)}
+.go{display:inline-block;background:var(--pri);color:var(--on-pri);border:0;padding:12px 22px;border-radius:4px;cursor:pointer;font:inherit;font-weight:500;text-decoration:none;text-align:center}
+.go:hover{filter:brightness(.92)}
+.go.big{min-height:44px;padding:0 28px}
+.gh{display:inline-block;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;padding:12px 22px;border-radius:4px;font-weight:500;text-decoration:none}
+.gh:hover{background:rgba(255,255,255,.2)}
+.hide{display:none}
+
+/* ===== Início: bloco azul, cartões e números ===== */
+.hero,.band,.ph{background:radial-gradient(circle at 80% 10%,rgba(255,255,255,.08),transparent 40%),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 110px),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 80px),var(--azul),#0f5a8f;color:#fff}
+.in{max-width:1320px;margin:0 auto;padding:0 20px}
+.hero{padding:150px 0 70px}
+.hgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:start;padding-top:50px}
+.eyebrow{display:inline-block;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);border-radius:30px;padding:6px 16px;font-size:12.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+.hl h1{font-size:54px;line-height:1.1;font-weight:700;margin:22px 0 18px;max-width:680px}
+.hl p{font-size:17px;max-width:560px;color:rgba(255,255,255,.9);margin:0}
+.hbtn{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 36px}
+.hlinks{display:flex;gap:28px;flex-wrap:wrap;padding-top:22px;border-top:1px solid rgba(255,255,255,.28)}
+.hlinks a{color:#fff;font-weight:500;text-decoration:none;font-size:15px}.hlinks a:hover{text-decoration:underline}
+.hr{display:grid;gap:12px;padding-top:6px}
+.c{display:block;background:#fff;color:var(--ink);border-radius:6px;padding:18px 20px;box-shadow:0 6px 24px rgba(0,0,0,.14);text-decoration:none}
+.c small,.si small{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:500}
+.c.hot{display:flex;align-items:center;gap:14px}
+.c.hot b{font-size:21px;font-weight:700}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ci{width:44px;height:44px;flex:none;border-radius:6px;background:var(--tint);color:var(--pri);display:grid;place-items:center}
+.arr{margin-left:auto;width:36px;height:36px;border-radius:4px;background:var(--pri);color:#fff;display:grid;place-items:center}
+.c.two{display:grid;grid-template-columns:1fr 1fr}
+.c.two>div+div{border-left:1px solid var(--line);padding-left:22px}
+.c.two b,.si b{display:block;font-size:30px;line-height:1.2;font-weight:700}
+.lr{display:flex;gap:12px;align-items:center;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.lr b{display:block;font-weight:700}.lr>div span{display:block;font-size:13.5px;color:var(--mut)}
+.av{width:44px;height:44px;flex:none;border-radius:50%;background:var(--tint);color:var(--pri);display:grid;place-items:center;font-weight:700}
+.sb{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;color:var(--ink);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:24px 0;margin-top:50px}
+.si{display:flex;align-items:center;gap:14px;padding:0 28px;border-left:1px solid var(--line)}.si:first-child{border-left:0}
+.si b{font-size:24px}
+
+/* ===== Páginas internas: faixa azul de título ===== */
+.band,.ph{padding:128px 0 34px}
+.band h1,.ph h1{font-size:36px;line-height:1.2;font-weight:700}
+.sub{margin:6px 0 0;color:rgba(255,255,255,.88)}
+.crumb{margin-top:14px;font-size:14px;color:rgba(255,255,255,.85)}.crumb a{color:#fff}
+.tech{margin-top:14px}
+.tech summary{cursor:pointer;color:#fff;font-size:14px;font-weight:500;width:max-content;max-width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:10px}
+.chip{background:rgba(255,255,255,.14);border-radius:4px;padding:6px 10px;font-size:13px;color:rgba(255,255,255,.88)}
+.chip b{color:#fff;font-weight:500}
+.gridc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.dep{display:block;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--line);border-radius:6px;padding:24px;color:var(--ink);text-decoration:none}
+.dep:hover{border-top-color:var(--pri);box-shadow:0 6px 20px rgba(13,43,69,.1)}
+.ico{display:grid;place-items:center;width:52px;height:52px;border-radius:6px;background:var(--tint);color:var(--pri);margin-bottom:14px}
+.ico::before{content:"+";font-size:30px;font-weight:700;line-height:1}
+.dep h3,.dc h3{font-size:18px;font-weight:700}
+.dep p{margin:4px 0 0;color:var(--mut);font-size:14.5px}
+.dc{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px 18px;text-align:center}
+.dc .av{width:84px;height:84px;margin:0 auto 14px;font-size:28px}
+.dc p{margin:2px 0 0}.dc .es{color:var(--pri);font-weight:500}.dc .cr{color:var(--mut);font-size:14px}
+.fb{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}.fb .f{min-width:260px}
+
+/* ===== Painéis, campos e botões ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px;margin-bottom:16px}
+.ct{font-size:18px;font-weight:600;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+label{display:flex;flex-direction:column;font-size:14px;font-weight:600;color:var(--ink);gap:6px}
+input,select{font:inherit;min-height:44px;padding:8px 12px;border:1px solid #9fb0bf;border-radius:4px;background:var(--card);color:var(--ink)}
+input:focus,select:focus{outline:3px solid color-mix(in srgb,var(--pri) 35%,transparent);outline-offset:0;border-color:var(--pri)}
+
+/* Formulário de busca */
+.sbar{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.sbar .f{flex:0 0 250px}
+.sbar .f.grow{flex:1;min-width:200px}
+.ex{font-size:13px;color:var(--mut);margin-top:12px}
+.ex a{display:inline-block;color:var(--pri);border:1px solid var(--line);border-radius:4px;padding:1px 10px;margin:4px 6px 0 0;font-weight:600;cursor:pointer}
+.ex a:hover{background:var(--tint)}
+
+/* Formulário de agendamento */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 20px}
+.grid .full{grid-column:1/-1}
+.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:20px 0 8px}
+.msg{color:var(--ok);font-weight:600}
+
+/* ===== Resultados ===== */
+.m{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 8px}
+.m div{background:var(--tint);border-left:4px solid var(--ok);border-radius:4px;padding:10px 14px}
+.m .s{border-left-color:#8a9aa8}
+.m b{font-size:26px;font-weight:600;display:block;color:var(--ok);line-height:1.2}.m .s b{color:var(--mut)}
+.m span{font-size:13px;color:var(--mut)}
+.path{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--mut);margin:8px 0 14px;overflow-wrap:anywhere}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:4px;margin-top:8px}
+.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th{background:var(--tint);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.tb tr:last-child td{border-bottom:0}
+.tb tbody tr:hover{background:var(--tint)}
+.tb strong{font-weight:600}
+.tb small{display:block;color:var(--mut);font-size:13px}
+.tb .n{color:var(--mut);font-variant-numeric:tabular-nums}
+.tb .st{color:var(--ok);font-weight:600;white-space:nowrap}
+.tb .st.done{color:var(--mut)}
+.tb .st.done::before{background:#8a9aa8}
+.tb .st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:7px}
+
+/* ===== Rodapé ===== */
+.foot{background:var(--navy);color:#b9cad8;font-size:13px;padding:18px 0 90px}
+.foot .in{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-right:88px}
+.foot a{color:#fff}
+
+/* ===== Login (janela sobre a página) ===== */
+.login{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(8,32,54,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40;overflow:auto}
+.login.hide{display:none}
+.lbox{position:relative;width:100%;max-width:390px;display:flex;flex-direction:column;gap:14px;margin:0;padding:28px}
+.lbox h2{font-size:22px;font-weight:700}
+.lbox .intro{margin:-6px 0 4px;color:var(--mut);font-size:15px}
+.lx{position:absolute;top:10px;right:12px;border:0;background:transparent;font-size:28px;line-height:1;color:var(--mut);cursor:pointer;min-width:40px;min-height:40px}
+.err{color:var(--err);font-size:14px;min-height:18px}
+
+/* ===== Notebook: cabeçalho mais compacto ===== */
+@media(max-width:1400px){.tabs{flex-wrap:nowrap}.tabs button{padding:8px 11px;font-size:15px}.user span{display:none}.brand{font-size:24px}}
+
+/* ===== Celular e tablet ===== */
+@media(max-width:900px){
+  .nav{padding:10px}
+  .bar{flex-wrap:wrap;gap:8px 12px;padding:10px 14px}
+  .brand{font-size:22px}
+  .tabs{order:3;flex:0 0 100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;border-top:1px solid var(--line);padding-top:6px}
+  .tabs button[data-t="a"]:not(.hide){display:block}
+  .acts{margin-left:auto}.acts .go{display:none}
+  .hero{padding-top:130px}
+  .hgrid{grid-template-columns:1fr;gap:28px;padding-top:24px}
+  .hl h1{font-size:36px}
+  .sb{grid-template-columns:1fr 1fr;gap:20px 0}
+  .si{padding:0 16px}.si:nth-child(3){border-left:0}
+  .band,.ph{padding-top:150px}
+  .band h1,.ph h1{font-size:28px}
+  .user span{display:none}
+}
+@media(max-width:700px){
+  .in,.w{padding-left:14px;padding-right:14px}
+  input,select{font-size:16px}
+  .card{padding:16px}
+  .sbar .f,.sbar .f.grow{flex:1 1 100%}
+  .sbar .go.big,.actions .go{width:100%}
+  .grid{grid-template-columns:1fr}
+  .actions{flex-direction:column;align-items:stretch}
+  .tw{border:0}
+  .tb thead{display:none}
+  .tb,.tb tbody,.tb tr{display:block}
+  .tb tr{border:1px solid var(--line);border-radius:4px;margin-bottom:10px;background:var(--card)}
+  .tb td{display:flex;gap:12px;padding:8px 12px}
+  .tb td::before{content:attr(data-l);flex:0 0 92px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--mut);padding-top:2px}
+}
+@media(max-width:480px){.m{grid-template-columns:1fr}.hl h1{font-size:30px}.hlinks{gap:12px 20px}}
+
+/* ===== Assistente de ajuda (chatbot) ===== */
+#bot-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;width:54px;height:54px;border-radius:50%;border:0;background:var(--pri);color:var(--on-pri);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(16,40,60,.25)}
+#bot-fab:hover{filter:brightness(.9)}
+#bot-fab svg{width:26px;height:26px}
+#bot{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:31;width:min(380px,calc(100vw - 32px));height:min(540px,calc(100vh - 130px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(16,40,60,.22);display:flex;flex-direction:column;overflow:hidden}
+@supports(height:100dvh){#bot{height:min(540px,calc(100dvh - 130px))}}
+#bot.hide{display:none}
+.bot-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 8px 12px 16px;background:var(--pri);color:var(--on-pri)}
+.bot-h strong{display:block;font-size:15px;font-weight:600}
+.bot-h span{display:block;font-size:12.5px;opacity:.9}
+.bot-x{background:transparent;border:0;color:inherit;font-size:28px;line-height:1;cursor:pointer;min-width:44px;min-height:44px}
+#bot-msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;display:flex;flex-direction:column;gap:10px}
+.bm{max-width:88%;padding:9px 12px;border-radius:8px;font-size:14.5px;line-height:1.45;white-space:pre-line;word-wrap:break-word;overflow-wrap:anywhere}
+.bm.b{background:var(--tint);color:var(--ink);align-self:flex-start}
+.bm.u{background:var(--pri);color:var(--on-pri);align-self:flex-end}
+.bm.t{opacity:.7;font-style:italic}
+.bgo{align-self:flex-start;border:1px solid var(--pri);background:var(--card);color:var(--pri);border-radius:6px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+#bot-chips{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line)}
+.bchip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.bchip:hover{border-color:var(--pri)}
+#bot-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#bot-in{flex:1;min-width:0;font-size:16px;padding:10px 12px;min-height:44px}
+.bsend{border:0;background:var(--pri);color:var(--on-pri);border-radius:6px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+@media(max-width:480px){#bot{left:8px;right:8px;width:auto}}
+
+/* ===== Impressão (relatório diário) ===== */
+@media print{
+  .nav,#pub,#bot-fab,#bot,.sbar,.tech,.foot,.ex{display:none!important}
+  body{background:#fff;color:#000}
+  .ph,.card{border:0;padding:0}
+  .tw{border:1px solid #999}
+  .tb tr{break-inside:avoid}
+}
+
+/* ===== Cadastros, ações da tabela, janela (remarcar/prontuário) e avisos ===== */
+.go.alt{background:var(--card);color:var(--pri);border:1px solid var(--pri)}
+.go.alt:hover{filter:none;background:var(--tint)}
+.ct.sec2{margin-top:32px}
+.sub3{font-size:16px;font-weight:600;margin:22px 0 4px}
+.tb td.ac{white-space:nowrap}
+.ac{border:1px solid var(--pri);background:var(--card);color:var(--pri);border-radius:4px;padding:4px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;margin:2px 6px 2px 0;min-height:32px}
+.ac:hover{background:var(--tint)}
+.ac.dg{border-color:var(--err);color:var(--err)}
+.ac.dg:hover{background:var(--tint)}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(10,25,40,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40;overflow:auto}
+.ov.hide{display:none}
+.ovb{width:100%;max-width:560px;margin:0}
+.pront{margin:0 0 12px}
+.pront dt{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-top:12px}
+.pront dd{margin:2px 0 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,520px);background:var(--navy,#12344d);color:#fff;padding:12px 18px;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:50;font-weight:600}
+#toast.err{background:var(--err)}
+#toast.hide{display:none}
+@media(max-width:760px){.tb td.ac .v{display:flex;flex-wrap:wrap}.ac{min-height:40px}}
+@media print{.ac,#toast,.ov{display:none!important}}
+/* mais abas na barra (Cadastros e Log para quem tem permissão): a barra rola se não couber */
+.tabs{min-width:0}
+@media(max-width:1400px){.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}}
+
+</style></head><body>
+<svg style="display:none"><symbol id="logo" viewBox="0 0 32 32"><path d="M16 28C6 20 3 14 3 10a6.5 6.5 0 0 1 13-2 6.5 6.5 0 0 1 13 2c0 4-3 10-13 18z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 15h5l2-4 4 8 2-4h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+
+<header class="nav"><div class="bar">
+  <a class="brand" href="#" id="brand"><svg class="logo"><use href="#logo"/></svg><span>Rede Hospitalar</span></a>
+  <nav class="tabs" aria-label="Páginas">
+    <button class="on" data-t="h">Início</button><button data-t="e">Especialidades</button><button data-t="m">Médicos</button><button class="hide" data-t="b">Buscar consulta</button><button class="hide" data-t="a">Agendar</button><button class="hide" data-t="r">Relatório diário</button><button class="hide" data-t="c">Cadastros</button><button class="hide" data-t="l">Log</button>
+  </nav>
+  <div class="acts">
+    <div class="user hide" id="userbar"><span id="uinfo"></span><button class="out" id="logout">Sair</button></div>
+    <button class="out" id="entrar">Entrar</button>
+    <button class="go" id="cta">Agendar consulta</button>
+  </div>
+</div></header>
+
+<div id="pub">
+<section id="home"><div class="hero">
+  <div class="in hgrid">
+    <div class="hl">
+      <span class="eyebrow">Rede Hospitalar · Agendamento online</span>
+      <h1>Atendimento de qualidade, organizado em cada consulta</h1>
+      <p>Busque consultas por CPF, CRM ou data, agende sem conflito de horário e acompanhe o relatório diário de atendimentos.</p>
+      <div class="hbtn"><a class="go" href="#" data-ir="a">Agendar consulta</a><a class="gh" href="#" data-ir="m">Conheça os médicos</a></div>
+      <div class="hlinks"><a href="#" data-ir="b">Buscar consulta</a><a href="#" data-ir="r">Relatório diário</a><a href="#" data-ir="login">Acesso ao sistema</a></div>
+    </div>
+    <div class="hr">
+      <a class="c hot" href="#" data-ir="a"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><small>Agendamento online</small><b>Marque sua consulta</b></div><span class="arr"><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span></a>
+      <div class="c two"><div><b id="hs-n">—</b><small>Consultas registradas</small></div><div><b id="hs-m">—</b><small>Médicos na rede</small></div></div>
+      <div class="c lt"><small>Último agendamento</small><div class="lr"><span class="av" id="lt-i"></span><div><b id="lt-n">—</b><span id="lt-d"></span><span id="lt-m"></span></div></div></div>
+    </div>
+  </div>
+  <div class="in"><div class="sb">
+    <div class="si"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><b id="s-n">—</b><small>Consultas registradas</small></div></div>
+    <div class="si"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><div><b id="s-m">—</b><small>Médicos cadastrados</small></div></div>
+    <div class="si"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span><div><b id="s-e">—</b><small>Especialidades</small></div></div>
+    <div class="si"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></span><div><b id="s-h">—</b><small>Níveis da Árvore B</small></div></div>
+  </div></div>
+</div></section>
+
+<section id="esp" class="hide">
+  <div class="band"><div class="in"><h1>Especialidades</h1><p class="sub">Escolha uma especialidade para ver os médicos que atendem na rede.</p><nav class="crumb"><a href="#" data-ir="h">Início</a> / <span>Especialidades</span></nav></div></div>
+  <div class="w"><div class="gridc" id="esp-grid"></div></div>
+</section>
+
+<section id="med" class="hide">
+  <div class="band"><div class="in"><h1>Médicos</h1><p class="sub">Corpo clínico da rede, com especialidade e CRM.</p><nav class="crumb"><a href="#" data-ir="h">Início</a> / <span>Médicos</span></nav></div></div>
+  <div class="w"><div class="fb"><label class="f">Especialidade<select id="mf"></select></label><span class="note" id="mc"></span></div><div class="gridc" id="med-grid"></div></div>
+</section>
+</div>
+
+<div id="sys" class="hide">
+<div class="ph"><div class="in">
+  <h1 id="hero-t">Encontre uma consulta</h1>
+  <p class="sub" id="hero-s">Busque pelo CPF do paciente, pelo CRM do médico ou pela data (ou período) da consulta.</p>
+  <details class="tech"><summary>Detalhes técnicos da indexação (Árvore B)</summary><div class="stats" id="stats"></div></details>
+</div></div>
+
+<main class="w">
+  <section id="b" class="card">
+    <div class="sbar">
+      <label class="f"><span>Buscar por</span><select id="by"><option value="cpf">CPF do paciente</option><option value="crm">CRM do médico</option><option value="data">Data ou período da consulta</option><option value="id">Nº da consulta (índice primário)</option></select></label>
+      <label class="f grow"><span>Valor</span><input id="q" placeholder="ex.: 123.456.789-00"></label>
+      <label class="f hide" id="q2w"><span>Até (opcional)</span><input id="q2" type="date"></label>
+      <button class="go big" id="bgo">Buscar</button>
+    </div>
+    <div class="ex" id="ex"></div>
+    <div id="bres"></div>
+  </section>
+
+  <section id="a" class="card hide">
+    <h2 class="ct">Dados da consulta</h2>
+    <div class="grid">
+      <label>CPF<input id="acpf" placeholder="000.000.000-00" inputmode="numeric"></label>
+      <label>Nome do paciente<input id="anome"></label>
+      <label>Médico<select id="acrm"></select></label>
+      <label>Unidade de atendimento<select id="aun"></select></label>
+      <label>Data<input id="adata" type="date"></label>
+      <label>Hora<input id="ahora" type="time" value="09:00" step="1800" min="07:00" max="18:00"></label>
+    </div>
+    <div class="actions"><button class="go big" id="ago">Agendar consulta</button><div class="msg" id="amsg"></div></div>
+    <p class="note">Não é possível agendar dois atendimentos no mesmo horário para o mesmo médico ou o mesmo paciente. Horário de atendimento: 07:00 às 18:00, de 30 em 30 minutos, a partir de hoje. Se o CPF ainda não tem cadastro, o paciente é cadastrado automaticamente.</p>
+  </section>
+
+  <section id="r" class="card hide">
+    <div class="sbar">
+      <label class="f grow"><span>Data do relatório</span><input id="rdata" type="date"></label>
+      <label class="f"><span>Ordenar com</span><select id="ralg"><option value="merge">Merge Sort</option><option value="quick">Quick Sort</option><option value="heap">Heap Sort</option></select></label>
+      <button class="go big" id="rgo">Gerar relatório</button>
+    </div>
+    <div id="rres"></div>
+  </section>
+  <section id="c" class="card hide">
+    <h2 class="ct">Pacientes</h2>
+    <div class="grid">
+      <label>CPF<input id="pcpf" placeholder="000.000.000-00" inputmode="numeric"></label>
+      <label>Nome do paciente<input id="pnome"></label>
+    </div>
+    <div class="actions"><button class="go big" id="pbusca">Buscar pelo CPF</button><button class="go big" id="psalva">Salvar paciente</button><button class="go big alt hide" id="pstat">Inativar paciente</button><div class="msg" id="pmsg"></div></div>
+    <p class="note">O CPF é a chave primária do cadastro (índice em Árvore B). Paciente inativo não pode ter novas consultas agendadas; as consultas antigas são mantidas.</p>
+    <div id="medbox" class="hide">
+      <h2 class="ct sec2">Médicos</h2>
+      <div class="grid">
+        <label>CRM<input id="mcrm" placeholder="CRM-MA 10100"></label>
+        <label>Nome do médico<input id="mnome"></label>
+        <label class="full">Especialidade<select id="mesp"></select></label>
+      </div>
+      <div class="actions"><button class="go big" id="msalva">Salvar médico</button><div class="msg" id="mmsg"></div></div>
+      <div id="mlista"></div>
+    </div>
+  </section>
+
+  <section id="l" class="card hide">
+    <h2 class="ct">Log de operações da Árvore B</h2>
+    <div id="lres"></div>
+  </section>
+</main>
+</div>
+
+<footer class="foot"><div class="in"><span>© 2026 Rede Hospitalar · Sistema de Agendamento de Consultas Médicas · todos os dados exibidos são fictícios</span><a id="reset" class="hide" href="#" onclick="return false">Restaurar dados iniciais</a></div></footer>
+
+<div class="ov hide" id="ov"><div class="card ovb" id="ovb" role="dialog" aria-modal="true"></div></div>
+
+<div class="login hide" id="login"><div class="card lbox">
+  <button class="lx" id="lx" aria-label="Fechar">&times;</button>
+  <h2>Acesso ao sistema</h2>
+  <p class="intro">Entre com seu usuário e senha.</p>
+  <label>Usuário<input id="lu" autocomplete="username"></label>
+  <label>Senha<input id="lp" type="password" autocomplete="current-password"></label>
+  <button class="go big" id="lgo">Entrar</button>
+  <div class="err" id="lerr"></div>
+</div></div>
+
+<script>
+/* Camada de armazenamento (arquivo paginado) e Árvore B em arquivo (inserção, busca, remoção e log de operações). */
+// ---------- Armazenamento em arquivo paginado (simula o disco) ----------
+// Cada "arquivo" é uma sequência de páginas de PAGE bytes, a menor unidade de leitura/escrita.
+// Ler ou gravar uma página = 1 acesso a disco (contado em reads/writes). Os arquivos são
+// gravados no IndexedDB do navegador, então sobrevivem ao recarregar a página.
+const PAGE=4096,KEY=20,HDR=8,RECSZ=96,RPP=Math.floor(PAGE/RECSZ); // RPP = registros por página de dados
+const enc=new TextEncoder(),dec=new TextDecoder();
+class PagedFile{
+ constructor(name,buf){this.name=name;this.buf=buf||new ArrayBuffer(PAGE*8);this.n=buf?buf.byteLength/PAGE:0;this.reads=0;this.writes=0}
+ alloc(){if((this.n+1)*PAGE>this.buf.byteLength){const nb=new ArrayBuffer(this.buf.byteLength*2);new Uint8Array(nb).set(new Uint8Array(this.buf));this.buf=nb}return this.n++}
+ view(p){return new DataView(this.buf,p*PAGE,PAGE)}
+ rd(p){this.reads++;return this.view(p)}   // leitura de página (conta 1 acesso)
+ wr(p){this.writes++;return this.view(p)}  // escrita de página (conta 1 acesso)
+ dump(){return this.buf.slice(0,this.n*PAGE)}
+}
+
+// ---------- Árvore B em arquivo ----------
+// Cada nó ocupa exatamente UMA página. Layout: [cabeçalho 8 B][chaves][valores][filhos].
+// O grau mínimo t NÃO é escolhido à mão: sai do tamanho da página, para encher o bloco de disco.
+//   chaves = KEY(20 B) + valor(4 B) por entrada, mais 4 B por ponteiro de filho:
+//   maxChaves = floor((4096 - 8 - 4) / 28) = 145  ->  t = 73  ->  até 146 filhos por nó.
+// Cada nó guarda de t-1 a 2t-1 chaves (a raiz pode ter menos). A página 0 guarda os metadados.
+// A chave é sempre única: (valor do campo preenchido a 16 bytes) + (código da consulta, 4 bytes).
+// Assim índices secundários com valores repetidos (CRM, data) funcionam como busca por faixa.
+const mkKey=(s,id)=>s.padEnd(16,"\0")+String.fromCharCode((id>>>24)&255,(id>>>16)&255,(id>>>8)&255,id&255);
+class BTree{
+ constructor(file){this.f=file;this.on=null;this.seq=0;const mk=Math.floor((PAGE-HDR-4)/(KEY+8));this.t=Math.floor((mk+1)/2);this.mk=2*this.t-1;
+  this.oV=HDR+this.mk*KEY;this.oC=this.oV+this.mk*4;
+  if(file.n===0){file.alloc();this.root=file.alloc();this.h=1;this.n=0;this.st(this.node(this.root,true));this.meta()}
+  else{const d=file.view(0);if(d.getUint32(0)!==0x42545245||d.getUint32(20)!==this.t)throw new Error("índice inválido");
+   this.root=d.getUint32(8);this.h=d.getUint32(12);this.n=d.getUint32(16);this.seq=d.getUint32(24)}}
+ meta(){const d=this.f.wr(0);d.setUint32(0,0x42545245);d.setUint32(4,PAGE);d.setUint32(8,this.root);d.setUint32(12,this.h);d.setUint32(16,this.n);d.setUint32(20,this.t);d.setUint32(24,this.seq)}   // seq = último código de consulta gerado (não volta atrás quando há remoção)
+ // RF09: cada inserção, remoção, divisão (split), fusão e redistribuição chama o callback 'on' (registrado em dados.js).
+ ev(op,det){if(this.on)this.on(op,det)}
+ node(p,leaf){return{p,leaf,keys:[],vals:[],ch:[]}}
+ // ld = lê a página p do arquivo e monta o nó; st = grava o nó de volta na sua página.
+ ld(p){const d=this.f.rd(p),n=d.getUint16(2),x=this.node(p,d.getUint8(0)===1);
+  for(let i=0;i<n;i++){x.keys.push(String.fromCharCode.apply(null,new Uint8Array(this.f.buf,d.byteOffset+HDR+i*KEY,KEY)));x.vals.push(d.getUint32(this.oV+i*4))}
+  if(!x.leaf)for(let i=0;i<=n;i++)x.ch.push(d.getUint32(this.oC+i*4));return x}
+ st(x){const d=this.f.wr(x.p),n=x.keys.length;d.setUint8(0,x.leaf?1:0);d.setUint16(2,n);
+  for(let i=0;i<n;i++){const k=x.keys[i];for(let j=0;j<KEY;j++)d.setUint8(HDR+i*KEY+j,k.charCodeAt(j));d.setUint32(this.oV+i*4,x.vals[i])}
+  if(!x.leaf)for(let i=0;i<=n;i++)d.setUint32(this.oC+i*4,x.ch[i])}
+ // Posição da primeira chave >= k (busca binária dentro do nó, já em memória).
+ lb(a,k){let l=0,h=a.length;while(l<h){const m=(l+h)>>1;if(a[m]<k)l=m+1;else h=m}return l}
+ // Busca exata: desce da raiz até achar a chave. Custo = 1 página por nível (<= altura).
+ find(k){let p=this.root,v=0;for(;;){const x=this.ld(p);v++;const i=this.lb(x.keys,k);
+  if(i<x.keys.length&&x.keys[i]===k)return{val:x.vals[i],v};if(x.leaf)return{val:null,v};p=x.ch[i]}}
+ // Busca por faixa [lo,hi] em ordem (percurso in-order, podando subárvores fora da faixa).
+ range(lo,hi){const out=[];let v=0;const go=p=>{const x=this.ld(p);v++;let i=this.lb(x.keys,lo);
+  for(;i<x.keys.length;i++){if(!x.leaf&&!go(x.ch[i]))return false;if(x.keys[i]>hi)return false;out.push(x.vals[i])}
+  return x.leaf?true:go(x.ch[x.keys.length])};go(this.root);return{vals:out,v}}
+ // Divide o filho cheio y = x.ch[i]: a chave do meio sobe para x e y vira dois nós (y e z).
+ split(x,i,y){const t=this.t,z=this.node(this.f.alloc(),y.leaf),mk=y.keys[t-1],mv=y.vals[t-1];
+  z.keys=y.keys.slice(t);z.vals=y.vals.slice(t);if(!y.leaf){z.ch=y.ch.slice(t);y.ch=y.ch.slice(0,t)}
+  y.keys=y.keys.slice(0,t-1);y.vals=y.vals.slice(0,t-1);
+  x.keys.splice(i,0,mk);x.vals.splice(i,0,mv);x.ch.splice(i+1,0,z.p);this.st(y);this.st(z);this.st(x);
+  this.ev("divisão","página "+y.p+" cheia: dividida em "+y.p+" e "+z.p+" (chave do meio sobe para a página "+x.p+")");return z}
+ // Inserção em passada única: nós cheios são divididos na descida, então nunca é preciso subir de volta.
+ insert(k,v){let r=this.ld(this.root);
+  if(r.keys.length===this.mk){const s=this.node(this.f.alloc(),false);s.ch=[r.p];this.split(s,0,r);this.root=s.p;this.h++;r=s}
+  let x=r;for(;;){const i=this.lb(x.keys,k);
+   if(x.leaf){x.keys.splice(i,0,k);x.vals.splice(i,0,v);this.st(x);this.ev("inserção","chave "+fmtKey(k)+" na página "+x.p);break}
+   let c=this.ld(x.ch[i]);if(c.keys.length===this.mk){const z=this.split(x,i,c);if(k>x.keys[i])c=z}x=c}
+  this.n++;this.meta()}
+ // ---------- Remoção (cancelar/remarcar consulta) ----------
+ // Algoritmo clássico de remoção em Árvore B: antes de descer para um filho, garante que ele tenha pelo menos t chaves
+ // (pegando emprestado de um irmão ou fundindo com ele). Assim a remoção também é feita em uma passada só.
+ // Páginas liberadas por fusão não são reaproveitadas (o arquivo não encolhe).
+ remove(k){const r=this.ld(this.root);const ok=this.del(r,k);
+  if(ok){if(r.keys.length===0&&!r.leaf){this.root=r.ch[0];this.h--}this.n--;this.meta();this.ev("remoção","chave "+fmtKey(k)+" removida")}
+  return ok}
+ maior(x){while(!x.leaf)x=this.ld(x.ch[x.keys.length]);return{k:x.keys[x.keys.length-1],v:x.vals[x.keys.length-1]}}
+ menor(x){while(!x.leaf)x=this.ld(x.ch[0]);return{k:x.keys[0],v:x.vals[0]}}
+ // Funde y, a chave separadora x.keys[i] e z (irmão da direita) dentro de y.
+ fundir(x,i,y,z){y.keys.push(x.keys[i],...z.keys);y.vals.push(x.vals[i],...z.vals);if(!y.leaf)y.ch.push(...z.ch);
+  x.keys.splice(i,1);x.vals.splice(i,1);x.ch.splice(i+1,1);this.st(y);this.st(x);
+  this.ev("fusão","páginas "+y.p+" e "+z.p+" fundidas na página "+y.p)}
+ del(x,k){const t=this.t,i=this.lb(x.keys,k),achou=i<x.keys.length&&x.keys[i]===k;
+  if(achou){
+   if(x.leaf){x.keys.splice(i,1);x.vals.splice(i,1);this.st(x);return true}
+   const y=this.ld(x.ch[i]);
+   if(y.keys.length>=t){const p=this.maior(y);x.keys[i]=p.k;x.vals[i]=p.v;this.st(x);return this.del(y,p.k)}   // substitui pelo antecessor
+   const z=this.ld(x.ch[i+1]);
+   if(z.keys.length>=t){const p=this.menor(z);x.keys[i]=p.k;x.vals[i]=p.v;this.st(x);return this.del(z,p.k)}  // ou pelo sucessor
+   this.fundir(x,i,y,z);return this.del(y,k)}
+  if(x.leaf)return false;
+  let c=this.ld(x.ch[i]);
+  if(c.keys.length<t){
+   const e=i>0?this.ld(x.ch[i-1]):null,d=i<x.keys.length?this.ld(x.ch[i+1]):null;
+   if(e&&e.keys.length>=t){   // empresta do irmão da esquerda
+    c.keys.unshift(x.keys[i-1]);c.vals.unshift(x.vals[i-1]);if(!c.leaf)c.ch.unshift(e.ch.pop());
+    x.keys[i-1]=e.keys.pop();x.vals[i-1]=e.vals.pop();this.st(e);this.st(c);this.st(x);
+    this.ev("redistribuição","página "+c.p+" recebeu uma chave da página "+e.p)}
+   else if(d&&d.keys.length>=t){   // empresta do irmão da direita
+    c.keys.push(x.keys[i]);c.vals.push(x.vals[i]);if(!c.leaf)c.ch.push(d.ch.shift());
+    x.keys[i]=d.keys.shift();x.vals[i]=d.vals.shift();this.st(d);this.st(c);this.st(x);
+    this.ev("redistribuição","página "+c.p+" recebeu uma chave da página "+d.p)}
+   else if(d)this.fundir(x,i,c,d);
+   else{this.fundir(x,i-1,e,c);c=e}}
+  return this.del(c,k)}
+}
+// Texto legível de uma chave (valor + código da consulta) para o log.
+const fmtKey=k=>{const v=k.slice(0,16).replace(/\0/g,""),id=(k.charCodeAt(16)<<24|k.charCodeAt(17)<<16|k.charCodeAt(18)<<8|k.charCodeAt(19))>>>0;return v+(id?" #"+id:"")}
+
+</script>
+<script>
+/* Ordenação por comparação: Merge Sort, Quick Sort e Heap Sort (relatório diário). */
+// ---------- Ordenação por comparação (relatório diário) ----------
+// Os três recebem um comparador cmp(a,b) e devolvem um novo vetor ordenado.
+const sw=(a,i,j)=>{const t=a[i];a[i]=a[j];a[j]=t};
+// Merge Sort: divide ao meio, ordena cada metade e intercala. O(n log n) sempre; estável.
+function mergeSort(a,c){if(a.length<2)return a;const m=a.length>>1,l=mergeSort(a.slice(0,m),c),r=mergeSort(a.slice(m),c),o=[];let i=0,j=0;
+ while(i<l.length&&j<r.length)o.push(c(l[i],r[j])<=0?l[i++]:r[j++]);return o.concat(l.slice(i),r.slice(j))}
+// Quick Sort: pivô = mediana de três, partição de Hoare; recursão só no lado menor. O(n log n) médio.
+function quickSort(a,c){a=a.slice();(function q(lo,hi){while(lo<hi){const m=(lo+hi)>>1;
+  if(c(a[m],a[lo])<0)sw(a,m,lo);if(c(a[hi],a[lo])<0)sw(a,hi,lo);if(c(a[hi],a[m])<0)sw(a,hi,m);
+  const p=a[m];let i=lo,j=hi;
+  while(i<=j){while(c(a[i],p)<0)i++;while(c(a[j],p)>0)j--;if(i<=j){sw(a,i,j);i++;j--}}
+  if(j-lo<hi-i){q(lo,j);lo=i}else{q(i,hi);hi=j}}})(0,a.length-1);return a}
+// Heap Sort: monta um max-heap e remove o maior repetidamente. O(n log n) sempre; sem memória extra.
+function heapSort(a,c){a=a.slice();const sift=(i,n)=>{for(;;){const l=2*i+1,r=l+1;let g=i;
+  if(l<n&&c(a[l],a[g])>0)g=l;if(r<n&&c(a[r],a[g])>0)g=r;if(g===i)return;sw(a,i,g);i=g}};
+ for(let i=(a.length>>1)-1;i>=0;i--)sift(i,a.length);for(let e=a.length-1;e>0;e--){sw(a,0,e);sift(0,e)}return a}
+// Ordem do relatório: horário; empate -> CRM; empate -> código da consulta.
+const porHora=(a,b)=>a.hora<b.hora?-1:a.hora>b.hora?1:a.crm<b.crm?-1:a.crm>b.crm?1:a.id-b.id;
+
+</script>
+<script>
+/* Dados fictícios, arquivos de dados, índices em Árvore B, cadastros, log de operações e persistência no IndexedDB. */
+// ---------- Dados fictícios ----------
+// Gerador pseudoaleatório com semente fixa: os mesmos dados a cada carregamento.
+let seed=42;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=n=>Math.floor(rnd()*n);
+const FN=["Ana","Bruno","Carla","Diego","Elisa","Fábio","Gabriela","Hugo","Isabela","João","Karina","Lucas","Marina","Nelson","Olívia","Paulo","Rafaela","Sérgio","Talita","Vitor"];
+const LN=["Silva","Souza","Costa","Pereira","Lima","Ferreira","Ribeiro","Alves","Rocha","Martins","Barros","Cardoso","Moura","Teixeira"];
+const ESP=["Clínico Geral","Cardiologia","Pediatria","Ortopedia","Dermatologia","Ginecologia","Neurologia","Oftalmologia"];
+const UNID=["Unidade Turu","Unidade Centro","Unidade Cohama"];   // unidades de atendimento (RF03)
+const fmtCpf=d=>d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4");
+const SEED_PAC=[],SEED_MED=[];
+for(let i=0;i<800;i++){let d="";for(let k=0;k<11;k++)d+=R(10);SEED_PAC.push({cpf:fmtCpf(d),nome:FN[R(20)]+" "+LN[R(14)]+" "+LN[R(14)]})}
+for(let i=0;i<40;i++)SEED_MED.push({crm:"CRM-MA "+(10100+i*7),nome:"Dr(a). "+FN[R(20)]+" "+LN[R(14)],esp:ESP[i%8]});
+// Caches em memória dos cadastros (a fonte de verdade são os arquivos paginados + índices em Árvore B).
+const PAC={},MED={},meds=[];
+
+// ---------- Arquivos de dados + índices em Árvore B ----------
+// dados  : consultas, registros de tamanho fixo (96 B), 42 por página, na ordem de criação (posição = código-1).
+//          Cada registro guarda também a situação (0 = ativa, 1 = cancelada) e a unidade de atendimento.
+// pk     : índice PRIMÁRIO  — código da consulta -> posição do registro.
+// cpf, crm, data : índices SECUNDÁRIOS — (valor, código) -> posição do registro.
+// pacd+pac : cadastro de pacientes (CPF é a chave primária, RF01).   medd+med : cadastro de médicos (índice por CRM, RF02).
+let DATA,PACD,MEDD,tPk,tCpf,tCrm,tData,tPac,tMed,PERSIST=false,LOGDET=false,LOG={c:{},itens:[]};
+const putStr=(d,o,len,s)=>{let e=enc.encode(s);while(e.length>len){s=s.slice(0,-1);e=enc.encode(s)}for(let i=0;i<len;i++)d.setUint8(o+i,i<e.length?e[i]:0)};
+const getStr=(d,o,len)=>{let n=0;while(n<len&&d.getUint8(o+n))n++;return dec.decode(new Uint8Array(d.buffer,d.byteOffset+o,n))};
+// Registro de consulta: id(4) cpf(14) nome(40) crm(16) data(10) hora(5) situação(1) unidade(1)
+function wrRec(slot,r){const p=Math.floor(slot/RPP);while(DATA.n<=p)DATA.alloc();const d=DATA.wr(p),o=(slot%RPP)*RECSZ;
+ d.setUint32(o,r.id);putStr(d,o+4,14,r.cpf);putStr(d,o+18,40,r.nome);putStr(d,o+58,16,r.crm);putStr(d,o+74,10,r.data);putStr(d,o+84,5,r.hora);
+ d.setUint8(o+89,r.st||0);d.setUint8(o+90,r.un||0)}
+function rdRec(d,slot){const o=(slot%RPP)*RECSZ,r={id:d.getUint32(o),cpf:getStr(d,o+4,14),nome:getStr(d,o+18,40),crm:getStr(d,o+58,16),data:getStr(d,o+74,10),hora:getStr(d,o+84,5),st:d.getUint8(o+89),un:d.getUint8(o+90)};
+ const m=MED[r.crm]||{},p=PAC[r.cpf];r.med=m.nome||"?";r.esp=m.esp||"?";if(p)r.nome=p.nome;r.unid=UNID[r.un]||UNID[0];return r}
+// Lê vários registros lendo cada página de dados uma única vez.
+function lerRecs(slots){const pg=new Set(),rows=slots.map(s=>{const p=Math.floor(s/RPP);pg.add(p);return rdRec(DATA.view(p),s)});DATA.reads+=pg.size;return{rows,pages:pg.size}}
+// Lê uma consulta pelo código (usado em cancelar/remarcar).
+function getC(id){const slot=id-1;if(!(id>=1)||slot>=DATA.n*RPP)return null;const r=rdRec(DATA.rd(Math.floor(slot/RPP)),slot);return r.id===id?r:null}
+
+// Agendar = gravar o registro no arquivo de dados e inserir nos 4 índices.
+function addC(cpf,nome,m,data,hora,un){const id=tPk.seq+1;tPk.seq=id;const slot=id-1;wrRec(slot,{id,cpf,nome,crm:m.crm,data,hora,st:0,un:un==null?id%3:un});
+ tPk.insert(mkKey("",id),slot);tCpf.insert(mkKey(cpf,id),slot);tCrm.insert(mkKey(m.crm,id),slot);tData.insert(mkKey(data,id),slot);return id}
+// Cancelar = remover a consulta dos 4 índices e marcá-la como cancelada no arquivo de dados (histórico).
+function cancelarC(id){const r=getC(id);if(!r||r.st)return false;
+ tPk.remove(mkKey("",id));tCpf.remove(mkKey(r.cpf,id));tCrm.remove(mkKey(r.crm,id));tData.remove(mkKey(r.data,id));
+ r.st=1;wrRec(id-1,r);return true}
+// Remarcar = mudar data e hora: só o índice de data muda (paciente e médico continuam os mesmos).
+function remarcarC(id,data,hora){const r=getC(id);if(!r||r.st)return false;
+ tData.remove(mkKey(r.data,id));r.data=data;r.hora=hora;wrRec(id-1,r);tData.insert(mkKey(data,id),id-1);return true}
+
+const faixa=(t,v)=>t.range(mkKey(v,0),mkKey(v,0xFFFFFFFF));
+const faixaDatas=(d1,d2)=>tData.range(mkKey(d1,0),mkKey(d2,0xFFFFFFFF));   // intervalo de datas (RF04)
+// Impede dois atendimentos no mesmo horário para o mesmo médico ou o mesmo paciente (ign = consulta que está sendo remarcada).
+function conflito(cpf,crm,data,hora,ign){const outra=r=>r.id!==ign&&r.data===data&&r.hora===hora;
+ if(lerRecs(faixa(tCrm,crm).vals).rows.some(outra))return"Esse médico já tem consulta nesse horário.";
+ if(lerRecs(faixa(tCpf,cpf).vals).rows.some(outra))return"Esse paciente já tem consulta nesse horário.";return""}
+
+// ---------- Cadastro de pacientes (RF01) e de médicos (RF02) ----------
+// Paciente: cpf(14) nome(40) situação(1).   Médico: crm(16) nome(40) especialidade(20) situação(1).
+function wrPac(slot,p){const pg=Math.floor(slot/RPP);while(PACD.n<=pg)PACD.alloc();const d=PACD.wr(pg),o=(slot%RPP)*RECSZ;putStr(d,o,14,p.cpf);putStr(d,o+14,40,p.nome);d.setUint8(o+54,p.st||0)}
+function rdPac(slot){const d=PACD.view(Math.floor(slot/RPP)),o=(slot%RPP)*RECSZ;return{cpf:getStr(d,o,14),nome:getStr(d,o+14,40),st:d.getUint8(o+54),slot}}
+function wrMed(slot,m){const pg=Math.floor(slot/RPP);while(MEDD.n<=pg)MEDD.alloc();const d=MEDD.wr(pg),o=(slot%RPP)*RECSZ;putStr(d,o,16,m.crm);putStr(d,o+16,40,m.nome);putStr(d,o+56,20,m.esp);d.setUint8(o+76,m.st||0)}
+function rdMed(slot){const d=MEDD.view(Math.floor(slot/RPP)),o=(slot%RPP)*RECSZ;return{crm:getStr(d,o,16),nome:getStr(d,o+16,40),esp:getStr(d,o+56,20),st:d.getUint8(o+76),slot}}
+function addPac(cpf,nome){const slot=tPac.n,p={cpf,nome,st:0,slot};wrPac(slot,p);tPac.insert(mkKey(cpf,0),slot);PAC[cpf]=p;return p}
+function setPac(cpf,nome,st){const p=PAC[cpf];p.nome=nome;p.st=st;wrPac(p.slot,p)}
+// Busca de paciente pelo índice (Árvore B): devolve o cadastro e quantos nós foram lidos.
+function buscaPac(cpf){const f=tPac.find(mkKey(cpf,0));return f.val===null?null:Object.assign(rdPac(f.val),{v:f.v})}
+function addMed(crm,nome,esp){const slot=tMed.n,m={crm,nome,esp,st:0,slot};wrMed(slot,m);tMed.insert(mkKey(crm,0),slot);MED[crm]=m;meds.push(m);return m}
+function setMed(crm,nome,esp,st){const m=MED[crm];m.nome=nome;m.esp=esp;m.st=st;wrMed(m.slot,m)}
+function carregarCad(){Object.keys(PAC).forEach(k=>delete PAC[k]);Object.keys(MED).forEach(k=>delete MED[k]);meds.length=0;
+ for(let s=0;s<tPac.n;s++){const p=rdPac(s);PAC[p.cpf]=p}
+ for(let s=0;s<tMed.n;s++){const m=rdMed(s);MED[m.crm]=m;meds.push(m)}}
+
+// ---------- Log de operações da Árvore B (RF09) ----------
+// Contadores de cada índice (inserções, remoções, divisões, fusões, redistribuições) e as últimas operações (até 400).
+// Durante a carga inicial só as divisões são detalhadas; depois, toda operação feita no sistema entra no log.
+const LOGMAX=400,NOMEOP={"inserção":"ins","remoção":"rem","divisão":"div","fusão":"fus","redistribuição":"red"};
+function logOp(idx,op,det){const c=LOG.c[idx]||(LOG.c[idx]={ins:0,rem:0,div:0,fus:0,red:0});c[NOMEOP[op]]++;
+ if(LOGDET||op==="divisão"){LOG.itens.push({t:Date.now(),idx,op,det});if(LOG.itens.length>LOGMAX)LOG.itens.shift()}}
+function ligarLog(){const T={pk:tPk,cpf:tCpf,crm:tCrm,data:tData,pac:tPac,med:tMed};
+ for(const k in T){if(!LOG.c[k])LOG.c[k]={ins:0,rem:0,div:0,fus:0,red:0};T[k].on=(op,det)=>logOp(k,op,det)}}
+
+// ---------- Carga inicial ----------
+function gerar(){const oc=new Set();let n=0;
+ while(n<4000){const data=new Date(Date.UTC(2026,9,1+R(92))).toISOString().slice(0,10),h=8+R(10),hora=String(h).padStart(2,"0")+":"+(R(2)?"30":"00"),
+   p=SEED_PAC[R(800)],m=SEED_MED[R(40)],k1=m.crm+data+hora,k2=p.cpf+data+hora;
+  if(oc.has(k1)||oc.has(k2))continue;oc.add(k1);oc.add(k2);addC(p.cpf,p.nome,m,data,hora);n++}}
+function novaBase(){DATA=new PagedFile("dados");PACD=new PagedFile("pacd");MEDD=new PagedFile("medd");
+ tPk=new BTree(new PagedFile("pk"));tCpf=new BTree(new PagedFile("cpf"));tCrm=new BTree(new PagedFile("crm"));tData=new BTree(new PagedFile("data"));
+ tPac=new BTree(new PagedFile("pac"));tMed=new BTree(new PagedFile("med"))}
+
+// ---------- Persistência dos arquivos (IndexedDB) ----------
+const NAMES=["dados","pk","cpf","crm","data","pacd","pac","medd","med"],VER=3;
+const idbRun=(mode,fn)=>new Promise((ok,no)=>{const r=indexedDB.open("agenda-btree",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onerror=()=>no(r.error);
+ r.onsuccess=()=>{const tx=r.result.transaction("f",mode),q=fn(tx.objectStore("f"));tx.oncomplete=()=>ok(q&&q.result);tx.onerror=tx.onabort=()=>no(tx.error)}});
+const arquivos=()=>[DATA,tPk.f,tCpf.f,tCrm.f,tData.f,PACD,tPac.f,MEDD,tMed.f];
+// Todos os arquivos e o log são gravados na MESMA transação: ou grava tudo ou nada (integridade, RNF03).
+async function salvar(){try{await idbRun("readwrite",st=>{arquivos().forEach((f,i)=>st.put(f.dump(),NAMES[i]));st.put(LOG,"log");st.put(VER,"v")});PERSIST=true}catch(e){PERSIST=false}}
+async function boot(){let ok=false;
+ try{if(await idbRun("readonly",st=>st.get("v"))===VER){const b=[];for(const n of NAMES)b.push(await idbRun("readonly",st=>st.get(n)));
+  if(b.every(x=>x&&x.byteLength>0&&x.byteLength%PAGE===0)){DATA=new PagedFile("dados",b[0]);PACD=new PagedFile("pacd",b[5]);MEDD=new PagedFile("medd",b[7]);
+   [tPk,tCpf,tCrm,tData,tPac,tMed]=[1,2,3,4,6,8].map(i=>new BTree(new PagedFile(NAMES[i],b[i])));
+   const lg=await idbRun("readonly",st=>st.get("log"));if(lg&&lg.c&&lg.itens)LOG=lg;
+   carregarCad();ok=tPk.n>0;PERSIST=ok}}}catch(e){}
+ if(!ok){LOG={c:{},itens:[]};novaBase();ligarLog();Object.keys(PAC).forEach(k=>delete PAC[k]);Object.keys(MED).forEach(k=>delete MED[k]);meds.length=0;
+  SEED_MED.forEach(m=>addMed(m.crm,m.nome,m.esp));SEED_PAC.forEach(p=>{if(!PAC[p.cpf])addPac(p.cpf,p.nome)});gerar();LOGDET=true;await salvar()}
+ else{ligarLog();LOGDET=true}
+ arquivos().forEach(f=>f.reads=f.writes=0)}
+const ready=boot();
+
+</script>
+<script>
+/* Interface: busca, agendamento, relatório diário, cadastros e log de operações. */
+// ---------- UI ----------
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const _h=new Date(),HOJE=_h.getFullYear()+"-"+String(_h.getMonth()+1).padStart(2,"0")+"-"+String(_h.getDate()).padStart(2,"0");
+const fmtD=d=>d.split("-").reverse().join("/");
+const MAXL=200;   // máximo de consultas desenhadas na tela de uma vez
+// Permissões por ação (definidas em auth.js). Quem não está logado não pode nada.
+const can=a=>{try{return ACOES[USERS[window.usuarioAtual].papel].indexOf(a)>-1}catch(e){return false}};
+// Horário de atendimento: 07:00 às 18:00, de 30 em 30 minutos.
+const horaOk=h=>{const[a,b]=h.split(":").map(Number);return!(a<7||a>18||(a===18&&b>0)||b%30)};
+const MSGHORA="Escolha um horário entre 07:00 e 18:00, em intervalos de 30 minutos.";
+function toast(t,erro){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.appendChild(e)}
+ e.textContent=t;e.className=erro?"err":"";clearTimeout(e._t);e._t=setTimeout(()=>e.className="hide",4500)}
+
+function stats(){const c=[["Consultas ativas",tPk.n],["Página de disco",PAGE+" B"],["Chaves por nó (máx.)",tPk.mk+" (t="+tPk.t+")"],["Altura · primário",tPk.h],["Altura · CPF",tCpf.h],["Altura · CRM",tCrm.h],["Altura · Data",tData.h],["Pacientes · médicos",tPac.n+" · "+tMed.n],["Armazenamento",PERSIST?"arquivos no IndexedDB":"só memória"]];
+ $("stats").innerHTML=c.map(([a,b])=>`<div class="chip">${a}: <b>${b}</b></div>`).join("")}
+
+// Tabela de consultas (usada na busca e no relatório). data-l = rótulo exibido no celular.
+// A coluna "Ações" só aparece para quem tem alguma permissão: remarcar/cancelar (consultas de hoje em diante) e prontuário (consultas já realizadas).
+function table(rows){const td=(l,v,c)=>`<td data-l="${l}"${c?` class="${c}"`:""}><span class="v">${v}</span></td>`,ac=can("remarcar")||can("cancelar")||can("prontuario"),tot=rows.length;rows=rows.slice(0,MAXL);
+ const botoes=c=>{if(c.data<HOJE)return can("prontuario")?`<button class="ac" data-a="pront" data-id="${c.id}">Prontuário</button>`:"—";
+  return(can("remarcar")?`<button class="ac" data-a="remarcar" data-id="${c.id}">Remarcar</button>`:"")+(can("cancelar")?`<button class="ac dg" data-a="cancelar" data-id="${c.id}">Cancelar</button>`:"")||"—"};
+ return`<div class="tw"><table class="tb"><thead><tr><th>Nº</th><th>Data</th><th>Hora</th><th>Paciente</th><th>Médico</th><th>Especialidade</th><th>Situação</th>${ac?"<th>Ações</th>":""}</tr></thead><tbody>${rows.map(c=>{
+ return`<tr>${td("Nº",c.id,"n")}${td("Data",fmtD(c.data))}${td("Hora",c.hora)}${td("Paciente",`<strong>${esc(c.nome)}</strong><small>CPF ${esc(c.cpf)}</small>`)}${td("Médico",`<strong>${esc(c.med)}</strong><small>${esc(c.crm)} · ${esc(c.unid)}</small>`)}${td("Especialidade",esc(c.esp))}${td("Situação",(c.data<HOJE?'<span class="st done">Realizada</span>':'<span class="st">Agendada</span>'))}${ac?td("Ações",botoes(c),"ac"):""}</tr>`}).join("")}</tbody></table></div>`
+ +(tot>MAXL?`<p class="note">Mostrando as primeiras ${MAXL} de ${tot} consultas. Refine a busca (por exemplo, um período menor) para ver as demais.</p>`:"")}
+
+const NOMEIDX={id:"primário (código)",cpf:"secundário (CPF)",crm:"secundário (CRM)",data:"secundário (Data)"},PH={cpf:"ex.: 123.456.789-00",crm:"ex.: CRM-MA 10100",data:"",id:"ex.: 1"};
+let AM={cpf:[],crm:[]};
+function ex(){const by=$("by").value,q=$("q");q.type=by==="data"?"date":by==="id"?"number":"text";q.placeholder=PH[by];q.value="";$("q2").value="";$("q2w").classList.toggle("hide",by!=="data");
+ const s=by==="cpf"?AM.cpf:by==="crm"?AM.crm:by==="id"?["1","2"]:["2026-10-15","2026-11-20"];
+ $("ex").innerHTML="Exemplos: "+s.map(v=>`<a>${v}</a>`).join("");$("ex").querySelectorAll("a").forEach(a=>a.onclick=()=>{q.value=a.textContent;busca()})}
+
+// Busca pelo índice escolhido e compara páginas de disco lidas: Árvore B x busca sequencial no arquivo de dados.
+// Na busca por data, "Até" é opcional: sem ele busca o dia; com ele busca o período (intervalo de datas na Árvore B).
+async function busca(){await ready;const by=$("by").value;let v=$("q").value.trim();if(!v){$("bres").innerHTML='<p class="note">Informe um valor para a busca.</p>';return}
+ const t0=performance.now(),tr={id:tPk,cpf:tCpf,crm:tCrm,data:tData}[by];let r,per="";
+ if(by==="id"){const n=parseInt(v.replace(/\D/g,""),10),f=n>0&&n<=0xFFFFFFFF?tr.find(mkKey("",n)):{val:null,v:0};r={vals:f.val===null?[]:[f.val],v:f.v}}
+ else if(by==="data"){const v2=$("q2").value.trim()||v;if(v2<v){$("bres").innerHTML='<p class="note">A data final não pode ser anterior à data inicial.</p>';return}
+  r=faixaDatas(v,v2);if(v2!==v)per=" · período de "+fmtD(v)+" a "+fmtD(v2)}
+ else{if(by==="cpf"){const d=v.replace(/\D/g,"");if(d.length===11)v=fmtCpf(d)}if(by==="crm"){v=v.toUpperCase();if(/^\d+$/.test(v))v="CRM-MA "+v}r=v.length<=16?faixa(tr,v):{vals:[],v:0}}
+ const L=lerRecs(r.vals),seq=DATA.n,ms=(performance.now()-t0).toFixed(2);
+ $("bres").innerHTML=`<div class="m"><div><b>${r.v+L.pages}</b><span>páginas lidas com o índice (${r.v} no índice + ${L.pages} nos dados)</span></div><div class="s"><b>${seq}</b><span>páginas lidas numa busca sequencial</span></div></div>
+ <div class="path">Índice ${NOMEIDX[by]} · altura ${tr.h} · até ${tr.mk+1} filhos por nó${per} · ${ms} ms</div>
+ ${L.rows.length?`<p><b>${L.rows.length}</b> consulta(s) encontrada(s)</p>`+table(L.rows):"<p>Nenhuma consulta encontrada para este valor.</p>"}`}
+
+// Relatório: busca a data no índice, lê os registros e ordena por horário. Roda os 3 algoritmos e compara.
+async function relatorio(){await ready;const d=$("rdata").value;if(!d){$("rres").innerHTML='<p class="note">Escolha a data do relatório.</p>';return}const sel=$("ralg").value,r=faixa(tData,d),L=lerRecs(r.vals);
+ const ALG={merge:["Merge Sort",mergeSort],quick:["Quick Sort",quickSort],heap:["Heap Sort",heapSort]},cmps={};let rows=[];
+ for(const k in ALG){let c=0;const o=ALG[k][1](L.rows,(a,b)=>(c++,porHora(a,b)));cmps[k]=c;if(k===sel)rows=o}
+ $("rres").innerHTML=`<p class="note">${rows.length} atendimentos em ${fmtD(d)} · localizados com ${r.v} nós do índice e ${L.pages} páginas de dados · ordenados por horário com <b>${ALG[sel][0]}</b>.</p>
+ <p class="note">Comparações realizadas: ${Object.keys(ALG).map(k=>ALG[k][0]+" "+cmps[k]).join(" · ")}</p>`+(rows.length?table(rows):"")}
+
+// Agendar = validar, recusar conflito de horário, gravar no arquivo de dados e inserir nos 4 índices.
+// Se o CPF ainda não tem cadastro, o paciente é cadastrado automaticamente (RF01).
+async function agendar(){await ready;const d=$("acpf").value.replace(/\D/g,""),nome=$("anome").value.trim(),data=$("adata").value,hora=$("ahora").value,msg=$("amsg"),erro=t=>{msg.style.color="var(--err)";msg.textContent=t};
+ if(d.length!==11||!nome||!data||!hora){msg.style.color="var(--mut)";msg.textContent="Preencha CPF (11 dígitos), nome, data e hora.";return}
+ if(data<HOJE)return erro("Não é possível agendar em uma data que já passou.");
+ if(!horaOk(hora))return erro(MSGHORA);
+ const m=MED[$("acrm").value];if(!m)return erro("Escolha um médico ativo.");
+ const cpf=fmtCpf(d);let p=PAC[cpf],extra="";
+ if(p&&p.st)return erro("Paciente inativo. Reative o cadastro na aba Cadastros antes de agendar.");
+ const err=conflito(cpf,m.crm,data,hora);if(err)return erro(err);
+ if(!p){p=addPac(cpf,nome);extra=" Paciente cadastrado automaticamente."}else if(p.nome!==nome)extra=" Paciente já cadastrado como "+p.nome+".";
+ const un=+$("aun").value,id=addC(cpf,p.nome,m,data,hora,un);await salvar();stats();pintarLog();
+ msg.style.color="var(--ok)";msg.textContent=`Consulta nº ${id} agendada com sucesso: ${fmtD(data)} às ${hora}, com ${m.nome} (${UNID[un]}).${extra}`}
+
+// ---------- Cancelar, remarcar e prontuário (ações na tabela de consultas) ----------
+function overlay(h){$("ovb").innerHTML=h;$("ov").classList.remove("hide")}
+function fecharOv(){$("ov").classList.add("hide");$("ovb").innerHTML=""}
+function refazer(){if(!$("b").classList.contains("hide"))busca();else if(!$("r").classList.contains("hide"))relatorio()}
+async function acao(a,id){await ready;const r=getC(id);if(!r||r.st){toast("Consulta não encontrada ou já cancelada.",1);refazer();return}
+ if(a==="pront"){if(!can("prontuario")||r.data>=HOJE)return;const t=prontuario(r);
+  overlay(`<h2 class="ct">Prontuário · consulta nº ${r.id}</h2><dl class="pront"><dt>Paciente</dt><dd>${esc(r.nome)} · CPF ${esc(r.cpf)}</dd><dt>Atendimento</dt><dd>${fmtD(r.data)} às ${r.hora} · ${esc(r.med)} (${esc(r.esp)}) · ${esc(r.unid)}</dd>
+  <dt>Queixa principal</dt><dd>${esc(t.queixa)}</dd><dt>Avaliação</dt><dd>${esc(t.diag)}</dd><dt>Conduta</dt><dd>${esc(t.conduta)}</dd><dt>Retorno</dt><dd>em ${t.retorno} dias, se necessário</dd></dl>
+  <p class="note">Texto fictício, gerado a partir do número da consulta, apenas para demonstração. Dados de saúde são sensíveis (LGPD): o acesso é restrito aos perfis Médico e Administrador.</p>
+  <div class="actions"><button class="go big" id="ovno">Fechar</button></div>`);$("ovno").onclick=fecharOv;return}
+ if(r.data<HOJE){toast("Consultas já realizadas não podem ser canceladas nem remarcadas.",1);return}
+ if(a==="cancelar"){if(!can("cancelar"))return;if(!confirm(`Cancelar a consulta nº ${r.id} de ${r.nome}, em ${fmtD(r.data)} às ${r.hora}?`))return;
+  cancelarC(id);await salvar();stats();pintarLog();toast(`Consulta nº ${id} cancelada e removida dos índices.`);refazer();return}
+ if(a==="remarcar"){if(!can("remarcar"))return;
+  overlay(`<h2 class="ct">Remarcar consulta nº ${r.id}</h2><p>${esc(r.nome)} · ${esc(r.med)}<br>Atual: ${fmtD(r.data)} às ${r.hora}</p>
+  <div class="grid"><label>Nova data<input id="rmd" type="date" min="${HOJE}" value="${r.data}"></label><label>Nova hora<input id="rmh" type="time" step="1800" min="07:00" max="18:00" value="${r.hora}"></label></div>
+  <div class="actions"><button class="go big" id="rmok">Confirmar</button><button class="go big alt" id="rmno">Voltar</button><div class="msg" id="rmmsg"></div></div>`);
+  $("rmno").onclick=fecharOv;
+  $("rmok").onclick=async()=>{const d=$("rmd").value,h=$("rmh").value,m=$("rmmsg"),e=t=>{m.style.color="var(--err)";m.textContent=t};
+   if(!d||!h)return e("Informe a nova data e a nova hora.");if(d<HOJE)return e("Não é possível remarcar para uma data que já passou.");if(!horaOk(h))return e(MSGHORA);
+   if(d===r.data&&h===r.hora)return e("Escolha uma data ou hora diferente da atual.");
+   const c=conflito(r.cpf,r.crm,d,h,r.id);if(c)return e(c);
+   remarcarC(id,d,h);await salvar();stats();pintarLog();fecharOv();toast(`Consulta nº ${id} remarcada para ${fmtD(d)} às ${h}.`);refazer()}}}
+["bres","rres"].forEach(i=>$(i).addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(b)acao(b.dataset.a,+b.dataset.id)}));
+$("ov").addEventListener("click",e=>{if(e.target===$("ov"))fecharOv()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.contains("hide"))fecharOv()});
+
+// Prontuário fictício (RF06): texto padronizado por especialidade, escolhido pelo número da consulta.
+const PRT={"Clínico Geral":[["Febre e dor de garganta há 3 dias","Faringite viral","Repouso, hidratação e analgésico se necessário"],["Cansaço e dores no corpo","Síndrome gripal","Hidratação, repouso e acompanhamento dos sintomas"],["Avaliação de rotina","Exame físico sem alterações","Manter hábitos saudáveis e retornar se houver sintomas"]],
+"Cardiologia":[["Palpitações ocasionais","Extrassístoles benignas ao exame","Reduzir cafeína e repetir eletrocardiograma no retorno"],["Dor no peito ao esforço leve","Investigação de dor torácica","Solicitar teste ergométrico"],["Controle de pressão arterial","Hipertensão em acompanhamento","Manter a medicação prescrita e dieta com pouco sal"]],
+"Pediatria":[["Tosse e coriza","Resfriado comum","Lavagem nasal e observação"],["Consulta de rotina do lactente","Crescimento adequado para a idade","Manter o esquema vacinal em dia"],["Dor de ouvido","Suspeita de otite média aguda","Analgesia e reavaliação em 48 horas"]],
+"Ortopedia":[["Dor no joelho ao caminhar","Tendinite patelar","Fisioterapia e gelo local"],["Dor lombar após esforço","Lombalgia mecânica","Analgesia e alongamentos orientados"],["Torção de tornozelo","Entorse leve","Imobilização leve e repouso relativo"]],
+"Dermatologia":[["Manchas avermelhadas na pele","Dermatite de contato","Evitar o agente causador e usar o creme prescrito"],["Acne persistente","Acne vulgar moderada","Tratamento tópico e proteção solar"],["Coceira no couro cabeludo","Dermatite seborreica","Xampu medicamentoso por 4 semanas"]],
+"Ginecologia":[["Consulta de rotina","Exame sem alterações","Manter o acompanhamento anual"],["Cólicas intensas","Dismenorreia primária","Analgesia e acompanhamento do ciclo"],["Atraso menstrual","Investigação inicial","Solicitar exames laboratoriais"]],
+"Neurologia":[["Dores de cabeça frequentes","Cefaleia tensional","Orientações de sono e hidratação; diário das crises"],["Formigamento nas mãos","Investigação de neuropatia","Solicitar exames laboratoriais"],["Tontura ao levantar","Hipotensão postural","Aumentar a hidratação e levantar devagar"]],
+"Oftalmologia":[["Visão embaçada de longe","Miopia","Prescrição de óculos"],["Olho vermelho e coceira","Conjuntivite alérgica","Colírio lubrificante e compressas frias"],["Cansaço visual no computador","Astenopia","Pausas a cada 20 minutos e lágrima artificial"]]};
+function prontuario(r){const T=PRT[r.esp]||PRT["Clínico Geral"],t=T[r.id%T.length];return{queixa:t[0],diag:t[1],conduta:t[2],retorno:[7,15,30,60][r.id%4]}}
+
+// ---------- Cadastros: pacientes (RF01) e médicos (RF02) ----------
+function montarMedicos(){const a=meds.filter(m=>!m.st);$("acrm").innerHTML=a.map(m=>`<option value="${esc(m.crm)}">${esc(m.nome)} — ${esc(m.esp)} (${esc(m.crm)})</option>`).join("")}
+const pm=(t,erro)=>{const e=$("pmsg");e.style.color=erro?"var(--err)":"var(--ok)";e.textContent=t};
+function pStatus(p){$("pstat").classList.toggle("hide",!p);if(p)$("pstat").textContent=p.st?"Reativar paciente":"Inativar paciente"}
+const cpfDig=()=>$("pcpf").value.replace(/\D/g,"");
+async function pBusca(){await ready;const d=cpfDig();if(d.length!==11){pStatus(null);return pm("Informe o CPF com 11 dígitos.",1)}
+ const p=buscaPac(fmtCpf(d));if(!p){pStatus(null);$("pnome").value="";return pm("Paciente não cadastrado. Preencha o nome e clique em Salvar paciente para cadastrar.",1)}
+ $("pnome").value=p.nome;pStatus(p);pm(`Paciente ${p.st?"INATIVO":"ativo"} · localizado pelo índice em Árvore B (${p.v} nó(s) lido(s)).`,p.st)}
+async function pSalva(){await ready;const d=cpfDig(),nome=$("pnome").value.trim();if(d.length!==11||nome.length<3)return pm("Informe o CPF (11 dígitos) e o nome do paciente.",1);
+ const cpf=fmtCpf(d),p=PAC[cpf];if(p){setPac(cpf,nome,p.st);pm("Cadastro atualizado.")}else{addPac(cpf,nome);pm("Paciente cadastrado.")}
+ await salvar();stats();pintarLog();pStatus(PAC[cpf])}
+async function pToggle(){await ready;const p=PAC[fmtCpf(cpfDig())];if(!p)return;setPac(p.cpf,p.nome,p.st?0:1);await salvar();pStatus(p);pintarLog();pm(p.st?"Paciente inativado: não é possível agendar novas consultas.":"Paciente reativado.")}
+const mm=(t,erro)=>{const e=$("mmsg");e.style.color=erro?"var(--err)":"var(--ok)";e.textContent=t};
+function listaMed(){$("mlista").innerHTML=`<div class="tw"><table class="tb"><thead><tr><th>CRM</th><th>Nome</th><th>Especialidade</th><th>Situação</th><th>Ações</th></tr></thead><tbody>${meds.map(m=>
+ `<tr><td data-l="CRM" class="n"><span class="v">${esc(m.crm)}</span></td><td data-l="Nome"><span class="v"><strong>${esc(m.nome)}</strong></span></td><td data-l="Especialidade"><span class="v">${esc(m.esp)}</span></td>
+ <td data-l="Situação"><span class="v">${m.st?'<span class="st done">Inativo</span>':'<span class="st">Ativo</span>'}</span></td>
+ <td data-l="Ações" class="ac"><span class="v"><button class="ac" data-m="edit" data-crm="${esc(m.crm)}">Editar</button><button class="ac${m.st?"":" dg"}" data-m="st" data-crm="${esc(m.crm)}">${m.st?"Reativar":"Inativar"}</button></span></td></tr>`).join("")}</tbody></table></div>`}
+async function mSalva(){await ready;let crm=$("mcrm").value.trim().toUpperCase(),nome=$("mnome").value.trim(),esp=$("mesp").value;if(/^\d+$/.test(crm))crm="CRM-MA "+crm;
+ if(!/^CRM-[A-Z]{2} \d{3,6}$/.test(crm)||nome.length<3)return mm("Informe o CRM (ex.: CRM-MA 10100) e o nome do médico.",1);
+ const m=MED[crm];if(m){setMed(crm,nome,esp,m.st);mm("Cadastro do médico atualizado.")}else{addMed(crm,nome,esp);mm("Médico cadastrado.")}
+ await salvar();montarMedicos();listaMed();stats();pintarLog();if(window.montarPublico)montarPublico()}
+$("mlista").addEventListener("click",async e=>{const b=e.target.closest("button[data-m]");if(!b||!can("medicos"))return;const m=MED[b.dataset.crm];if(!m)return;
+ if(b.dataset.m==="edit"){$("mcrm").value=m.crm;$("mnome").value=m.nome;$("mesp").value=m.esp;mm("Edite os dados e clique em Salvar médico.");$("mnome").focus();return}
+ setMed(m.crm,m.nome,m.esp,m.st?0:1);await salvar();montarMedicos();listaMed();pintarLog();if(window.montarPublico)montarPublico();mm(m.st?"Médico inativado: não aparece mais para novos agendamentos.":"Médico reativado.")});
+function pintarCad(){$("medbox").classList.toggle("hide",!can("medicos"));if(can("medicos"))listaMed()}
+
+// ---------- Log de operações da Árvore B (RF09) ----------
+const NOMEIDXLOG={pk:"Primário (código)",cpf:"Secundário (CPF)",crm:"Secundário (CRM)",data:"Secundário (Data)",pac:"Pacientes (CPF)",med:"Médicos (CRM)"};
+function pintarLog(){if(!$("lres")||$("l").classList.contains("hide"))return;const ks=Object.keys(NOMEIDXLOG).filter(k=>LOG.c[k]);
+ const hh=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ $("lres").innerHTML=`<p class="note">Contadores desde a criação dos arquivos (inclui a carga inicial) e as últimas ${LOG.itens.length} operações registradas. Na carga inicial só as divisões de nós são detalhadas.</p>
+ <div class="tw"><table class="tb"><thead><tr><th>Índice</th><th>Inserções</th><th>Remoções</th><th>Divisões (split)</th><th>Fusões</th><th>Redistribuições</th></tr></thead><tbody>${ks.map(k=>{const c=LOG.c[k];
+  return`<tr><td data-l="Índice"><span class="v"><strong>${NOMEIDXLOG[k]}</strong></span></td><td data-l="Inserções" class="n"><span class="v">${c.ins}</span></td><td data-l="Remoções" class="n"><span class="v">${c.rem}</span></td><td data-l="Divisões" class="n"><span class="v">${c.div}</span></td><td data-l="Fusões" class="n"><span class="v">${c.fus}</span></td><td data-l="Redistrib." class="n"><span class="v">${c.red}</span></td></tr>`}).join("")}</tbody></table></div>
+ <h3 class="sub3">Últimas operações</h3>
+ <div class="tw"><table class="tb"><thead><tr><th>Quando</th><th>Índice</th><th>Operação</th><th>Detalhe</th></tr></thead><tbody>${LOG.itens.slice(-100).reverse().map(i=>
+  `<tr><td data-l="Quando" class="n"><span class="v">${hh(i.t)}</span></td><td data-l="Índice"><span class="v">${NOMEIDXLOG[i.idx]||esc(i.idx)}</span></td><td data-l="Operação"><span class="v"><strong>${esc(i.op)}</strong></span></td><td data-l="Detalhe"><span class="v">${esc(i.det)}</span></td></tr>`).join("")}</tbody></table></div>`}
+
+// ---------- Eventos ----------
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+ ["b","a","r","c","l"].forEach(s=>$(s).classList.toggle("hide",s!==b.dataset.t));if(b.dataset.t==="c")pintarCad();if(b.dataset.t==="l")pintarLog()});
+$("by").onchange=ex;$("bgo").onclick=busca;$("q").onkeydown=$("q2").onkeydown=e=>{if(e.key==="Enter")busca()};$("ago").onclick=agendar;$("rgo").onclick=relatorio;
+$("pbusca").onclick=pBusca;$("psalva").onclick=pSalva;$("pstat").onclick=pToggle;$("msalva").onclick=mSalva;
+$("acpf").oninput=()=>{const d=$("acpf").value.replace(/\D/g,"");if(d.length===11&&PAC[fmtCpf(d)]){const p=PAC[fmtCpf(d)];$("anome").value=p.nome}};   // preenche o nome de quem já é cadastrado
+$("reset").onclick=async()=>{try{await idbRun("readwrite",st=>st.clear())}catch(e){}location.reload()};
+$("aun").innerHTML=UNID.map((u,i)=>`<option value="${i}">${u}</option>`).join("");$("mesp").innerHTML=ESP.map(e=>`<option>${e}</option>`).join("");
+$("adata").value=$("adata").min=HOJE;$("rdata").value=HOJE;
+ready.then(()=>{const r=lerRecs([0,1]).rows;AM={cpf:[r[0].cpf,r[1].cpf],crm:[meds[0].crm,meds[5].crm]};montarMedicos();stats();ex()});
+
+</script>
+<script>
+/* Navegação entre páginas: Início, Especialidades e Médicos (públicas) e o sistema (buscar, agendar, relatório). */
+(function () {
+  const PUB = { h: 'home', e: 'esp', m: 'med' };
+  const clickTab = t => document.querySelector('.tabs button[data-t="' + t + '"]').click();
+  const iniciais = n => n.replace(/^Dr\(a\)\.\s*/, '').split(' ').slice(0, 2).map(p => p[0]).join('');
+  const dmy = d => d.split('-').reverse().join('/');
+
+  // Mostra uma página e esconde as outras
+  function mostrar(t) {
+    const publica = !!PUB[t];
+    $('pub').classList.toggle('hide', !publica);
+    $('sys').classList.toggle('hide', publica);
+    Object.keys(PUB).forEach(k => $(PUB[k]).classList.toggle('hide', k !== t));
+    if (t === 'h') ready.then(preencher);
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.t)));
+
+  // Login em janela sobreposta; depois de entrar, abre a página que a pessoa queria
+  const abrirLogin = () => { $('login').classList.remove('hide'); $('lu').focus(); };
+  const fechar = () => $('login').classList.add('hide');
+  function ir(t) {
+    if (t === 'login') return abrirLogin();
+    if (PUB[t]) return clickTab(t);
+    if (window.usuarioAtual) { if (PERMISSOES[USERS[window.usuarioAtual].papel].includes(t)) clickTab(t); return; }
+    window.pendente = t; abrirLogin();
+  }
+  document.addEventListener('click', e => {
+    const d = e.target.closest('[data-esp]');
+    if (d) { e.preventDefault(); $('mf').value = d.dataset.esp; medicos(); return clickTab('m'); }
+    const a = e.target.closest('[data-ir]');
+    if (a) { e.preventDefault(); ir(a.dataset.ir); }
+  });
+  $('cta').onclick = () => ir('a');
+  $('entrar').onclick = abrirLogin;
+  $('lx').onclick = fechar;
+  $('login').addEventListener('mousedown', e => { if (e.target === $('login')) fechar(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+
+  // Especialidades e médicos (a partir do cadastro de médicos, que é lido dos arquivos; só médicos ativos)
+  let nomes = [];
+  function medicos() {
+    const f = $('mf').value, l = meds.filter(m => !m.st && (!f || m.esp === f));
+    $('med-grid').innerHTML = l.map(m => '<article class="dc"><div class="av">' + esc(iniciais(m.nome)) + '</div><h3>' + esc(m.nome) + '</h3><p class="es">' + esc(m.esp) + '</p><p class="cr">' + esc(m.crm) + '</p></article>').join('');
+    $('mc').textContent = l.length + ' profissional(is)';
+  }
+  function montarPublico() {
+    const esp = {};
+    meds.filter(m => !m.st).forEach(m => (esp[m.esp] = esp[m.esp] || []).push(m));
+    nomes = Object.keys(esp).sort();
+    $('esp-grid').innerHTML = nomes.map(e => '<a class="dep" href="#" data-esp="' + esc(e) + '"><span class="ico"></span><h3>' + esc(e) + '</h3><p>' + esp[e].length + ' médico(s) · ver profissionais</p></a>').join('');
+    const sel = $('mf').value;
+    $('mf').innerHTML = '<option value="">Todas as especialidades</option>' + nomes.map(e => '<option>' + esc(e) + '</option>').join('');
+    $('mf').value = nomes.indexOf(sel) > -1 ? sel : '';
+    medicos();
+  }
+  window.montarPublico = montarPublico;   // o cadastro de médicos chama esta função depois de alterar a lista
+  $('mf').onchange = medicos;
+  ready.then(montarPublico);
+
+  // Números da página inicial (vêm dos dados reais do sistema)
+  function preencher() {
+    // último agendamento ativo: o código maior que ainda não foi cancelado
+    let s = tPk.seq - 1, r = lerRecs([s]).rows[0];
+    while (r.st && s > 0) r = lerRecs([--s]).rows[0];
+    const ativos = meds.filter(m => !m.st).length;
+    $('hs-n').textContent = $('s-n').textContent = tPk.n.toLocaleString('pt-BR');
+    $('hs-m').textContent = $('s-m').textContent = ativos;
+    $('s-e').textContent = nomes.length;
+    $('s-h').textContent = Math.max(tPk.h, tCpf.h, tCrm.h, tData.h);
+    $('lt-i').textContent = iniciais(r.nome);
+    $('lt-n').textContent = r.nome;
+    $('lt-d').textContent = 'Consulta nº ' + r.id + ' · ' + dmy(r.data) + ' às ' + r.hora;
+    $('lt-m').textContent = r.med + ' · ' + r.esp;
+  }
+  ready.then(preencher);
+  $('brand').onclick = e => { e.preventDefault(); clickTab('h'); };
+})();
+
+</script>
+<script>
+// Usuários cadastrados e o que cada tipo pode acessar
+const USERS = {
+  admin:     { senha: 'admin123',  nome: 'Administrador', papel: 'admin' },
+  atendente: { senha: 'aten123',   nome: 'Maria',         papel: 'atendente' },
+  medico:    { senha: 'medico123', nome: 'Dr. João',      papel: 'medico' }
+};
+
+// Abas: b = Buscar, a = Agendar, r = Relatório diário, c = Cadastros, l = Log de operações
+const PERMISSOES = {
+  admin:     ['b', 'a', 'r', 'c', 'l'],
+  atendente: ['b', 'a', 'c'],
+  medico:    ['b', 'r']
+};
+
+// Ações dentro das telas (botões da tabela, cadastros). Dados de saúde (prontuário) só para Médico e Administrador.
+const ACOES = {
+  admin:     ['agendar', 'remarcar', 'cancelar', 'prontuario', 'pacientes', 'medicos'],
+  atendente: ['agendar', 'remarcar', 'cancelar', 'pacientes'],
+  medico:    ['prontuario']
+};
+
+const NOME_PAPEL = { admin: 'Administrador', atendente: 'Atendente', medico: 'Médico' };
+
+(function () {
+  const $ = id => document.getElementById(id);
+
+  function aplicar(login) {
+    window.usuarioAtual = login;   // usado pelo assistente de ajuda
+    const u = USERS[login];
+    const liberadas = PERMISSOES[u.papel];
+
+    $('login').classList.add('hide');
+    $('userbar').classList.remove('hide');
+    $('reset').classList.toggle('hide', u.papel !== 'admin');   // só o administrador restaura os dados iniciais
+    $('uinfo').textContent = u.nome === NOME_PAPEL[u.papel] ? u.nome : u.nome + ' · ' + NOME_PAPEL[u.papel];
+
+    // esconde as abas que esse tipo de usuário não pode usar
+    document.querySelectorAll('.tabs button').forEach(b => {
+      if (['b', 'a', 'r', 'c', 'l'].includes(b.dataset.t)) b.classList.toggle('hide', !liberadas.includes(b.dataset.t));
+    });
+    $('entrar').classList.add('hide');
+    $('cta').classList.toggle('hide', !liberadas.includes('a'));
+    // abre a página que a pessoa queria (se o perfil permitir) ou a primeira permitida
+    const dest = liberadas.includes(window.pendente) ? window.pendente : liberadas[0];
+    window.pendente = null;
+    document.querySelector('.tabs button[data-t="' + dest + '"]').click();
+  }
+
+  function entrar() {
+    const login = $('lu').value.trim().toLowerCase();
+    const u = USERS[login];
+    if (!u || u.senha !== $('lp').value) {
+      $('lerr').textContent = 'Usuário ou senha incorretos.';
+      return;
+    }
+    try{sessionStorage.setItem('usuario', login);}catch(e){}
+    $('lerr').textContent = '';
+    aplicar(login);
+  }
+
+  $('lgo').addEventListener('click', entrar);
+  $('lp').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+  $('logout').addEventListener('click', () => {
+    try{sessionStorage.removeItem('usuario');}catch(e){}
+    location.reload();
+  });
+
+  // se já estava logado nesta aba, entra direto
+  let salvo = null; try{salvo = sessionStorage.getItem('usuario');}catch(e){}
+  if (salvo && USERS[salvo]) aplicar(salvo);
+})();
+
+</script>
+<script>
+/*
+ * Assistente de ajuda (chatbot simples, sem IA externa).
+ * Funciona por palavras-chave: o texto digitado é comparado com uma lista de
+ * assuntos e a resposta correspondente é exibida. As respostas levam em conta
+ * o perfil de quem está logado (Administrador, Atendente ou Médico).
+ * Não guarda mensagens e não envia nada para a internet.
+ */
+(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const TABS = { b: 'Buscar consulta', a: 'Agendar', r: 'Relatório diário', c: 'Cadastros', l: 'Log' };
+
+  // ---------- Quem está logado (vem do auth.js) ----------
+  const user = () => (typeof USERS !== 'undefined' && window.usuarioAtual && USERS[window.usuarioAtual]) || null;
+  const papel = () => (user() ? user().papel : null);
+  const pode = t => !!papel() && PERMISSOES[papel()].indexOf(t) > -1;
+  const quem = t => Object.keys(PERMISSOES).filter(p => PERMISSOES[p].indexOf(t) > -1).map(p => NOME_PAPEL[p]).join(' ou ');
+  const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+  const small = () => window.matchMedia && window.matchMedia('(max-width:600px)').matches;
+
+  // Ações dentro das telas (cancelar, remarcar, prontuário...) têm permissão própria (ACOES, em auth.js)
+  const NOMEACAO = { agendar: 'agendar consultas', remarcar: 'remarcar consultas', cancelar: 'cancelar consultas', prontuario: 'consultar prontuários', pacientes: 'cadastrar pacientes', medicos: 'cadastrar médicos' };
+  const podeAcao = a => !!papel() && ACOES[papel()].indexOf(a) > -1;
+  const quemAcao = a => Object.keys(ACOES).filter(p => ACOES[p].indexOf(a) > -1).map(p => NOME_PAPEL[p]).join(' ou ');
+  function acaoAcesso(acao, passos, tab) {
+    if (!user()) return { text: passos + '\n\nPrimeiro, entre no sistema com seu usuário e senha.' };
+    if (!podeAcao(acao)) return { text: 'Seu perfil (' + NOME_PAPEL[papel()] + ') não tem permissão para ' + NOMEACAO[acao] + '. Se precisar, peça a um usuário com perfil ' + quemAcao(acao) + '.' };
+    return tab && pode(tab) ? { text: passos, go: tab } : { text: passos };
+  }
+
+  // Respostas das telas: explica os passos e respeita as permissões do perfil
+  function acesso(tab, passos) {
+    if (!user()) return { text: passos + '\n\nPrimeiro, entre no sistema com seu usuário e senha.' };
+    if (!pode(tab)) return { text: 'Seu perfil (' + NOME_PAPEL[papel()] + ') não tem acesso a "' + TABS[tab] + '". Se precisar dessa função, peça a um usuário com perfil ' + quem(tab) + '.' };
+    return { text: passos, go: tab };
+  }
+
+  // ---------- Base de conhecimento ----------
+  // Palavras-chave sem acento. Sem "$" casa o começo da palavra (agend → agendar, agendamento);
+  // com "$" a palavra tem de ser exatamente aquela.
+  const INTENTS = [
+    { kw: ['cancel', 'remarc', 'reagend', 'desmarc', 'adiar'],
+      ans: () => acaoAcesso('cancelar', 'Para cancelar ou remarcar uma consulta:\n1) Em "Buscar consulta" (ou no relatório diário), encontre a consulta.\n2) Na coluna "Ações", clique em Remarcar ou Cancelar.\n3) Remarcar: escolha a nova data e hora (sem conflito de horário). Cancelar: confirme.\n\nSó consultas de hoje em diante podem ser canceladas ou remarcadas. A consulta cancelada sai dos índices em Árvore B.', 'b') },
+    { kw: ['prontuario', 'historico', 'diagnostic', 'registro medico'],
+      ans: () => acaoAcesso('prontuario', 'Para ver o prontuário:\n1) Encontre uma consulta já realizada (data anterior a hoje).\n2) Na coluna "Ações", clique em Prontuário.\n\nO conteúdo é fictício. Por ser dado de saúde (sensível pela LGPD), só Médico e Administrador têm acesso.', 'b') },
+    { kw: ['cadastr', 'inativ', 'reativ', 'novo paciente', 'novo medico', 'editar paciente', 'editar medico'],
+      ans: () => acesso('c', 'Para cadastrar ou editar pacientes e médicos:\n1) Abra a aba "Cadastros".\n2) Pacientes: digite o CPF e clique em Buscar; para cadastrar, preencha o nome e clique em Salvar. O botão Inativar impede novos agendamentos.\n3) Médicos (somente Administrador): preencha CRM, nome e especialidade, ou use Editar/Inativar na lista.\n\nTambém dá para agendar direto: se o CPF não existir, o paciente é cadastrado automaticamente.') },
+    { kw: ['log$', 'logs', 'auditoria', 'divisao', 'divisoes', 'split', 'operacoes da arvore'],
+      ans: () => acesso('l', 'A aba "Log" (somente Administrador) mostra, para cada índice em Árvore B, quantas inserções, remoções, divisões (split), fusões e redistribuições de nós já ocorreram, além das últimas operações feitas no sistema.') },
+    { kw: ['busc', 'procur', 'pesquis', 'encontr', 'localiz', 'consultar', 'achar'],
+      ans: () => acesso('b', 'Para buscar uma consulta:\n1) Abra a aba "Buscar consulta".\n2) Em "Buscar por", escolha CPF do paciente, CRM do médico, Data ou período da consulta ou Nº da consulta.\n3) Digite o valor e clique em Buscar (ou aperte Enter). Na data, preencha "Até" para buscar um período.\n\nDica: logo abaixo do campo há exemplos clicáveis para testar.') },
+    { kw: ['agend', 'marcar', 'marcacao', 'nova consulta', 'criar consulta', 'inserir'],
+      ans: () => acesso('a', 'Para agendar uma consulta:\n1) Clique em "Agendar consulta", no topo da página.\n2) Preencha CPF (11 dígitos), nome do paciente, médico, unidade, data e hora.\n3) Clique em Agendar. Uma mensagem em verde confirma o número da consulta.\n\nDepois, busque pelo CPF na aba "Buscar consulta" para conferir. Se aparecer "Preencha CPF, nome, data e hora", falta algum campo.\n\nRegras: horário de 07:00 às 18:00, de 30 em 30 minutos; datas a partir de hoje; sem conflito de horário para o médico nem para o paciente; paciente inativo não pode agendar.') },
+    { kw: ['relatorio', 'agenda do dia', 'atendimentos', 'diario', 'imprimir'],
+      ans: () => acesso('r', 'Para ver o relatório diário:\n1) Abra a aba "Relatório diário".\n2) Escolha a data e clique em "Gerar relatório".\n3) Os atendimentos do dia aparecem ordenados por horário, com o algoritmo de ordenação que você escolher (Merge, Quick ou Heap Sort).\n\nAs consultas cadastradas vão de 01/10/2026 a 31/12/2026.') },
+    { kw: ['cpf'],
+      ans: () => ({ text: 'O CPF tem 11 dígitos. Você pode digitar com ou sem pontos e traço (12345678900 ou 123.456.789-00): o sistema formata sozinho.\n\nNa aba "Buscar consulta" há CPFs de exemplo para clicar e testar.' }) },
+    { kw: ['crm'],
+      ans: () => ({ text: 'O CRM identifica o médico, no formato CRM-MA 10100.\n\nPara buscar, escolha "CRM do médico" e digite nesse formato (ou clique num exemplo). Ao agendar, escolha o médico na lista, que mostra o CRM e a especialidade.' }) },
+    { kw: ['data$', 'datas', 'calendario', 'periodo', 'dia e hora'],
+      ans: () => ({ text: 'Nos campos de data, toque no ícone do calendário e escolha o dia. Nos resultados, as datas aparecem como dia/mês/ano.\n\nNa busca por data, o campo "Até" é opcional: preencha para ver um período inteiro. As consultas iniciais cobrem de 01/10/2026 a 31/12/2026.' }) },
+    { kw: ['nenhuma', 'nao achou', 'nao achei', 'nao acho', 'nao encontr', 'sem resultado', 'vazi'],
+      ans: () => ({ text: 'Se aparecer "Nenhuma consulta encontrada", confira:\n• CPF com 11 dígitos;\n• CRM no formato CRM-MA 10100;\n• data dentro do período de 01/10/2026 a 31/12/2026.\n\nPara testar, use os exemplos clicáveis da aba "Buscar consulta".' }) },
+    { kw: ['sumiu', 'sumir', 'some$', 'somem', 'salv', 'apag', 'recarreg', 'fechei', 'persist', 'guard', 'memoria'],
+      ans: () => ({ text: 'Os dados ficam gravados nos arquivos de dados e de índice, no armazenamento do navegador (IndexedDB). Eles continuam lá ao recarregar a página ou clicar em "Sair". O administrador pode restaurar os dados iniciais pelo link no rodapé.' }) },
+    { kw: ['sair$', 'sai$', 'saio$', 'saindo', 'logout', 'deslog', 'trocar de usuario', 'encerrar sessao', 'desconect'],
+      ans: () => ({ text: 'Clique em "Sair", no canto superior direito, para encerrar a sessão. Depois você pode entrar com outro usuário.\n\nAs consultas agendadas continuam gravadas depois de sair.' }) },
+    { kw: ['login', 'logar', 'senha', 'usuario', 'entrar$', 'entro$', 'autentic', 'credencia'],
+      ans: () => user()
+        ? { text: 'Você já está logado como ' + user().nome + '. Para entrar com outro usuário, clique em "Sair" no canto superior direito.' }
+        : { text: 'Clique em "Entrar", no canto superior direito, digite usuário e senha e confirme.\n\nSe errar, aparece "Usuário ou senha incorretos". É só tentar de novo.' } },
+    { kw: ['permiss', 'perfil', 'posso', 'pode$', 'acesso', 'aba$', 'abas$', 'nao aparece', 'nao vejo', 'liberad', 'bloquead', 'tipo de usuario', 'administrador', 'atendente', 'medico$'],
+      ans: () => user()
+        ? { text: 'Você entrou como ' + user().nome + (user().nome === NOME_PAPEL[papel()] ? '' : ' (perfil ' + NOME_PAPEL[papel()] + ')') + '. Seu perfil pode usar: ' + lista(PERMISSOES[papel()].map(k => TABS[k])) + '.\nAções permitidas: ' + lista(ACOES[papel()].map(a => NOMEACAO[a])) + '.\n\nAs outras telas não aparecem de propósito: o acesso é controlado por perfil.' }
+        : { text: 'O sistema tem três perfis:\n• Administrador: acesso a tudo (inclui cadastro de médicos e o log);\n• Atendente: busca, agenda, remarca, cancela e cadastra pacientes;\n• Médico: busca consultas, vê o relatório diário e consulta prontuários.\n\nEntre com um usuário para ver o que o seu perfil pode fazer.' } },
+    { kw: ['arvore', 'indice', 'indices', 'nos lidos', 'altura', 'merge', 'sequencial', 'significa', 'numeros', 'estatistic', 'chaves'],
+      ans: () => ({ text: 'Em "Detalhes técnicos da indexação", logo abaixo do título, aparecem o total de consultas e a altura de cada índice em Árvore B (código da consulta, CPF, CRM e Data). Quanto menor a altura, menos leituras de disco numa busca.\n\nNa busca, o sistema compara as páginas de disco lidas com o índice e as lidas numa busca sequencial. Cada inserção, remoção e divisão de nó é registrada no log (aba Log, para o Administrador). O relatório diário ordena os atendimentos por horário com Merge Sort, Quick Sort ou Heap Sort, à sua escolha.' }) },
+    { kw: ['lgpd', 'privacid', 'seguranc', 'ficticio', 'dados pessoais', 'sigilo', 'proteg', 'reais$', 'confiavel'],
+      ans: () => ({ text: 'Este assistente não guarda suas mensagens e não precisa de dados pessoais: evite digitar CPF ou nomes reais aqui no chat.\n\nOs dados dos pacientes só aparecem para quem entrou no sistema, com acesso controlado por perfil.' }) },
+    { kw: ['celular', 'mobile', 'iphone', 'android', 'ios$', 'smartphone', 'telefone', 'tablet', 'cortado'],
+      ans: () => ({ text: 'O layout se adapta à tela do celular. Nas telas pequenas, cada consulta aparece como um bloco com todos os dados. Se algo ficar cortado, tente girar o aparelho.' }) },
+    { kw: ['erro', 'nao funciona', 'nao consigo', 'nao deixa', 'travou', 'bug', 'problema', 'falha', 'nao abre'],
+      ans: () => ({ text: 'Vamos conferir:\n1) Você está na aba certa?\n2) Todos os campos foram preenchidos?\n3) Seu perfil tem acesso a essa função? (pergunte "o que meu perfil pode fazer?")\n\nSe continuar, recarregue a página e tente de novo.' }) },
+    { kw: ['obrigad', 'valeu', 'brigad', 'agradec'],
+      ans: () => ({ text: 'De nada! Se tiver outra dúvida, é só perguntar.' }) },
+    { kw: ['tchau', 'ate logo', 'ate mais', 'flw'],
+      ans: () => ({ text: 'Até logo! Quando precisar, é só abrir o assistente de novo.' }) },
+    { kw: ['oi$', 'ola$', 'bom dia', 'boa tarde', 'boa noite', 'e ai', 'ajuda', 'ajudar', 'socorro', 'menu', 'inicio'],
+      ans: () => ({ text: 'Olá! Posso explicar como buscar e agendar consultas, ver o relatório, entrar e sair do sistema ou o que cada perfil pode fazer. Escolha uma opção abaixo ou digite sua dúvida.' }) }
+  ];
+
+  const FALLBACK = { text: 'Não entendi bem. Tente perguntar com outras palavras, por exemplo "como agendar?" ou "como buscar por CPF?", ou escolha uma das opções abaixo.' };
+  const SENSIVEL = { text: 'Por segurança, não digite CPF ou outros dados pessoais aqui no chat: ele não precisa deles e não guarda nada. Use os campos da própria tela do sistema.' };
+
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  function pontos(texto, kws) {
+    const t = ' ' + texto + ' ';
+    let s = 0;
+    kws.forEach(k => {
+      const exato = k.charAt(k.length - 1) === '$';
+      const w = exato ? k.slice(0, -1) : k;
+      if (exato ? t.indexOf(' ' + w + ' ') > -1 : t.indexOf(' ' + w) > -1) s += w.indexOf(' ') > -1 ? 2 : 1;
+    });
+    return s;
+  }
+  function resolver(texto) {
+    const n = norm(texto);
+    let melhor = null, max = 0;
+    INTENTS.forEach(i => { const p = pontos(n, i.kw); if (p > max) { max = p; melhor = i; } });
+    return melhor ? melhor.ans() : FALLBACK;
+  }
+
+  // ---------- Interface ----------
+  const CHIPS = [
+    ['Como buscar uma consulta?', 'como buscar uma consulta'],
+    ['Como agendar?', 'como agendar uma consulta'],
+    ['Como cancelar ou remarcar?', 'como cancelar ou remarcar uma consulta'],
+    ['Como ver o relatório?', 'como ver o relatorio diario'],
+    ['O que meu perfil pode fazer?', 'o que meu perfil pode fazer'],
+    ['Como entrar?', 'como entrar no sistema'],
+    ['Meus dados somem?', 'meus dados somem']
+  ];
+
+  const fab = document.createElement('button');
+  fab.id = 'bot-fab'; fab.type = 'button';
+  fab.setAttribute('aria-label', 'Abrir assistente de ajuda');
+  fab.setAttribute('aria-expanded', 'false');
+  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 14h4"/></svg>';
+
+  const box = document.createElement('section');
+  box.id = 'bot'; box.className = 'hide';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', 'Assistente de ajuda');
+  box.innerHTML = '<div class="bot-h"><div><strong>Assistente de ajuda</strong><span>Tire suas dúvidas sobre o sistema</span></div>' +
+    '<button type="button" class="bot-x" aria-label="Fechar assistente">&times;</button></div>' +
+    '<div id="bot-msgs" role="log" aria-live="polite"></div>' +
+    '<div id="bot-chips"></div>' +
+    '<form id="bot-form" autocomplete="off"><input id="bot-in" type="text" maxlength="200" placeholder="Digite sua dúvida..." aria-label="Digite sua dúvida">' +
+    '<button type="submit" class="bsend">Enviar</button></form>';
+  document.body.appendChild(fab);
+  document.body.appendChild(box);
+
+  const msgs = $('bot-msgs'), inp = $('bot-in');
+  let saudou = false, ultimoUser = null;
+
+  function rolar() { msgs.scrollTop = msgs.scrollHeight; }
+  function addMsg(texto, cls) {
+    const d = document.createElement('div');
+    d.className = 'bm ' + cls;
+    d.textContent = texto;          // textContent: nunca interpreta HTML digitado
+    msgs.appendChild(d); rolar();
+    return d;
+  }
+  function addGo(t) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'bgo';
+    b.textContent = 'Abrir "' + TABS[t] + '"';
+    b.onclick = () => {
+      const tb = document.querySelector('.tabs button[data-t="' + t + '"]');
+      if (tb) tb.click();
+      if (small()) fechar();
+    };
+    msgs.appendChild(b); rolar();
+  }
+  function responder(r) { addMsg(r.text, 'b'); if (r.go) addGo(r.go); }
+
+  function enviar(bruto) {
+    const texto = bruto.trim().slice(0, 200);
+    if (!texto) return;
+    const sensivel = /\d[\d.\-\s]{7,}\d/.test(texto);
+    addMsg(texto.replace(/\d[\d.\-\s]{7,}\d/g, '[dado oculto]'), 'u');   // não exibe números longos (ex.: CPF)
+    const dig = addMsg('Digitando…', 'b t');
+    setTimeout(() => { dig.remove(); responder(sensivel ? SENSIVEL : resolver(texto)); }, 350);
+  }
+
+  function saudacao() {
+    ultimoUser = window.usuarioAtual || null; saudou = true;
+    const u = user();
+    addMsg(u
+      ? 'Olá, ' + u.nome + '! Sou o assistente de ajuda. Com o perfil ' + NOME_PAPEL[u.papel] + ', você pode usar: ' + lista(PERMISSOES[u.papel].map(k => TABS[k])) + '.\n\nToque numa opção abaixo ou digite sua dúvida.'
+      : 'Olá! Sou o assistente de ajuda do sistema. Posso explicar como entrar e como usar cada tela.\n\nToque numa opção abaixo ou digite sua dúvida.', 'b');
+  }
+
+  function abrir() {
+    box.classList.remove('hide');
+    fab.setAttribute('aria-expanded', 'true');
+    if (!saudou || ultimoUser !== (window.usuarioAtual || null)) saudacao();
+    if (!small()) inp.focus();
+  }
+  function fechar() {
+    box.classList.add('hide');
+    fab.setAttribute('aria-expanded', 'false');
+    fab.focus();
+  }
+
+  CHIPS.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'bchip'; b.textContent = c[0];
+    b.onclick = () => enviar(c[1]);
+    $('bot-chips').appendChild(b);
+  });
+
+  fab.onclick = () => (box.classList.contains('hide') ? abrir() : fechar());
+  box.querySelector('.bot-x').onclick = fechar;
+  $('bot-form').addEventListener('submit', e => { e.preventDefault(); enviar(inp.value); inp.value = ''; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.classList.contains('hide')) fechar(); });
+})();
+
+</script>
+<script>
+// Título e subtítulo do topo mudam conforme a aba aberta
+(function () {
+  const TEXTOS = {
+    b: ['Encontre uma consulta', 'Busque pelo CPF do paciente, pelo CRM do médico ou pela data (ou período) da consulta.'],
+    a: ['Agende uma nova consulta', 'Preencha os dados do paciente e escolha o médico, a data e o horário.'],
+    r: ['Relatório diário', 'Veja os atendimentos de um dia, ordenados por horário.'],
+    c: ['Cadastros', 'Cadastre, consulte e inative pacientes e médicos.'],
+    l: ['Log de operações', 'Inserções, remoções e divisões de nós da Árvore B, para auditoria.']
+  };
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const t = TEXTOS[b.dataset.t];
+      if (!t) return;
+      document.getElementById('hero-t').textContent = t[0];
+      document.getElementById('hero-s').textContent = t[1];
+    });
+  });
+})();
+
+</script>
+</body></html>
